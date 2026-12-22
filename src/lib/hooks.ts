@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { collection, limit, onSnapshot, orderBy, query, Timestamp, where, type Query } from "firebase/firestore";
+import { collection, doc, limit, onSnapshot, orderBy, query, Timestamp, where, type Query } from "firebase/firestore";
 import { getDb, isFirebaseConfigured } from "./firebase";
 import type { Item, ItemStatus } from "./items";
 import type { Payment } from "./payments";
@@ -164,4 +164,18 @@ export function useAllUsers() {
   const r = useQuery<UserRow>(() => collection(getDb(), "users"), []);
   const sorted = [...r.data].sort((a, b) => a.name.localeCompare(b.name));
   return { ...r, data: sorted };
+}
+
+/** The user's profile photo (a small JPEG data URL stored in avatars/{uid}), or null. */
+export function useAvatar(uid: string | undefined) {
+  const [image, setImage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!uid || !isFirebaseConfigured) return;
+    return onSnapshot(
+      doc(getDb(), "avatars", uid),
+      (snap) => setImage((snap.data()?.image as string | undefined) ?? null),
+      () => setImage(null),
+    );
+  }, [uid]);
+  return uid ? image : null;
 }

@@ -101,6 +101,19 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Profile photos: a small JPEG data URL per user, kept out of users/{uid}
+    // so staff user lists stay light. Only the owner can change their photo.
+    match /avatars/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['image', 'updated_at'])
+        && request.resource.data.image is string
+        && request.resource.data.image.matches('^data:image/jpeg;base64,.*')
+        && request.resource.data.image.size() < 200000;
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
     // Every other collection is denied until its section is built.
   }
 }

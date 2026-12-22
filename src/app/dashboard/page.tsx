@@ -10,7 +10,6 @@ import { MyClothes } from "@/components/MyClothes";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
-import { ProfileCard } from "@/components/ProfileCard";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
 import { SupportCard } from "@/components/SupportCard";
 import { Skeleton, secondaryBtn } from "@/components/dashboard/ui";
@@ -211,7 +210,6 @@ function Content() {
               <PickupSection uid={uid} profile={profile} subscriptionId={isActive ? current.id : null} />
             )}
             {uid && <PaymentSection uid={uid} payable={payable} />}
-            {uid && profile && <ProfileCard uid={uid} profile={profile} />}
             <SupportCard name={profile?.name} />
           </div>
         </div>

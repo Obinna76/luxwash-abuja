@@ -9,6 +9,7 @@ import { Card, CardHeader, inputClass, labelClass, primaryBtn, secondaryBtn } fr
 
 /** Lets a customer view and update their contact details (role is never touched). */
 export function ProfileCard({ uid, profile }: { uid: string; profile: Profile }) {
+  const isCustomer = profile.role === "customer";
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
@@ -26,14 +27,14 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (phone.replace(/\D/g, "").length < 10) return setMsg({ ok: false, text: "Enter a valid phone number." });
+    if (isCustomer && phone.replace(/\D/g, "").length < 10) return setMsg({ ok: false, text: "Enter a valid phone number." });
     setBusy(true);
     setMsg(null);
     try {
       await updateDoc(doc(getDb(), "users", uid), {
         name: name.trim(),
         phone: phone.trim(),
-        address: address.trim(),
+        ...(isCustomer ? { address: address.trim() } : {}),
       });
       setEditing(false);
       setMsg({ ok: true, text: "Your details have been updated." });
@@ -45,17 +46,17 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
 
   const rows = [
     { icon: UserRound, label: "Name", value: profile.name },
-    { icon: Phone, label: "Phone", value: profile.phone },
+    { icon: Phone, label: "Phone", value: profile.phone || "Not set" },
     { icon: Mail, label: "Email", value: profile.email },
-    { icon: MapPin, label: "Address", value: profile.address || "Not set" },
+    ...(isCustomer ? [{ icon: MapPin, label: "Address", value: profile.address || "Not set" }] : []),
   ];
 
   return (
     <Card id="profile">
       <CardHeader
         icon={UserRound}
-        title="My details"
-        subtitle="Used for pickups and delivery"
+        title="Personal details"
+        subtitle={isCustomer ? "Used for pickups and delivery" : "Your contact details"}
         action={
           !editing && (
             <button onClick={startEdit} className="text-sm font-semibold text-brand-700 hover:text-brand-800">
@@ -72,8 +73,9 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
           </label>
           <label className={labelClass}>
             Phone number
-            <input required type="tel" className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} />
+            <input required={isCustomer} type="tel" className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} />
           </label>
+          {isCustomer && (
           <label className={labelClass}>
             Home address
             <textarea
@@ -83,6 +85,7 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
               onChange={(e) => setAddress(e.target.value)}
             />
           </label>
+          )}
           {msg && !msg.ok && (
             <p role="alert" className="text-sm font-semibold text-red-600">
               {msg.text}
@@ -102,7 +105,7 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
           {rows.map(({ icon: Icon, label, value }) => (
             <div key={label} className="flex items-start gap-3 px-5 py-3 sm:px-6">
               <Icon size={16} className="mt-0.5 shrink-0 text-brand-900/40" />
-              <dt className="w-16 shrink-0 text-sm text-brand-900/55">{label}</dt>
+              <dt className="w-20 shrink-0 text-sm text-brand-900/55">{label}</dt>
               <dd className="min-w-0 flex-1 break-words text-sm font-medium text-brand-900">{value}</dd>
             </div>
           ))}
