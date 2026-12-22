@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { signInWithEmailAndPassword } from "firebase/auth";
+import { Lock, Mail } from "lucide-react";
 import { AuthShell, ConfigNotice, Field, FormError, SubmitButton, authMessage } from "@/components/AuthShell";
 import { useAuth } from "@/components/AuthProvider";
 import { getDb, getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
@@ -39,11 +40,11 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Welcome back"
-      subtitle="Log in to see your clothes and your plan."
+      subtitle="Log in to track your clothes, book pickups and manage your plan."
       footer={
         <>
           New to Lux-Wash?{" "}
-          <Link href="/signup" className="font-bold text-brand-700">
+          <Link href="/signup" className="font-semibold text-brand-700 hover:text-brand-800">
             Create an account
           </Link>
         </>
@@ -52,13 +53,15 @@ export default function LoginPage() {
       {!isFirebaseConfigured ? (
         <ConfigNotice />
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4">
-          <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Field label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-          <div className="text-right">
-            <Link href="/forgot-password" className="text-sm font-semibold text-brand-700">
-              Forgot password?
-            </Link>
+        <form onSubmit={onSubmit} className="space-y-5">
+          <Field label="Email address" icon={Mail} type="email" autoComplete="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+          <div>
+            <Field label="Password" icon={Lock} type="password" autoComplete="current-password" required placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <div className="mt-2 text-right">
+              <Link href="/forgot-password" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
+                Forgot password?
+              </Link>
+            </div>
           </div>
           <FormError message={error} />
           <SubmitButton busy={busy}>Log in</SubmitButton>

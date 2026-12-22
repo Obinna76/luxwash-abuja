@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
+import { Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { AuthShell, ConfigNotice, Field, FormError, SubmitButton, authMessage } from "@/components/AuthShell";
 import { getDb, getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 
@@ -46,11 +47,11 @@ export default function SignupPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Sign up to follow your laundry from pickup to delivery."
+      subtitle="Takes less than a minute. Choose your plan right after signing up."
       footer={
         <>
           Already have an account?{" "}
-          <Link href="/login" className="font-bold text-brand-700">
+          <Link href="/login" className="font-semibold text-brand-700 hover:text-brand-800">
             Log in
           </Link>
         </>
@@ -59,12 +60,14 @@ export default function SignupPage() {
       {!isFirebaseConfigured ? (
         <ConfigNotice />
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4">
-          <Field label="Full name" autoComplete="name" required value={form.name} onChange={set("name")} />
-          <Field label="Phone number" type="tel" autoComplete="tel" required placeholder="0701 234 5678" value={form.phone} onChange={set("phone")} />
-          <Field label="Email" type="email" autoComplete="email" required value={form.email} onChange={set("email")} />
-          <Field label="Pickup address" autoComplete="street-address" required placeholder="House, street, area" value={form.address} onChange={set("address")} />
-          <Field label="Password" type="password" autoComplete="new-password" required minLength={8} placeholder="At least 8 characters" value={form.password} onChange={set("password")} />
+        <form onSubmit={onSubmit} className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Full name" icon={UserRound} autoComplete="name" required placeholder="Ada Okafor" value={form.name} onChange={set("name")} />
+            <Field label="Phone number" icon={Phone} type="tel" autoComplete="tel" required placeholder="0701 234 5678" value={form.phone} onChange={set("phone")} />
+          </div>
+          <Field label="Email address" icon={Mail} type="email" autoComplete="email" required placeholder="you@example.com" value={form.email} onChange={set("email")} />
+          <Field label="Pickup address" icon={MapPin} autoComplete="street-address" required placeholder="House number, street, area" hint="Where we collect and deliver your laundry in Abuja." value={form.address} onChange={set("address")} />
+          <Field label="Password" icon={Lock} type="password" autoComplete="new-password" required minLength={8} placeholder="Create a password" hint="At least 8 characters." value={form.password} onChange={set("password")} />
           <FormError message={error} />
           <SubmitButton busy={busy}>Create account</SubmitButton>
         </form>
