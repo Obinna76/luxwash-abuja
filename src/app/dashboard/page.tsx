@@ -26,7 +26,7 @@ function Stat({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: str
     <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5">
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-brand-900/55 sm:text-sm">{label}</p>
-        <Icon size={16} className="text-brand-900/30" />
+        <Icon size={16} className="text-green-500" />
       </div>
       <p className="mt-2 truncate text-xl font-extrabold tracking-tight text-brand-900 sm:text-2xl">{value}</p>
       {hint && <p className="mt-0.5 truncate text-xs text-brand-900/50">{hint}</p>}

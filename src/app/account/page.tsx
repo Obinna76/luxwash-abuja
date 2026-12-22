@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { signOut } from "firebase/auth";
-import { ArrowLeft, Loader2, LogOut, Mail, ShieldCheck } from "lucide-react";
-import { DashboardHeader } from "@/components/DashboardHeader";
+import { ChevronLeft, Loader2, LogOut, Mail, ShieldCheck } from "lucide-react";
+import { Avatar } from "@/components/Avatar";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
 import { PhotoUploader } from "@/components/PhotoUploader";
@@ -14,6 +14,27 @@ import { PasswordCard } from "@/components/PasswordCard";
 import { Badge, Card, CardHeader } from "@/components/dashboard/ui";
 import { getFirebaseAuth } from "@/lib/firebase";
 import { homeFor } from "@/lib/roles";
+
+/** Top bar for the profile page: glass iOS-style back button, centred title, avatar. */
+function AccountHeader({ backHref, name, uid }: { backHref: string; name: string; uid: string }) {
+  return (
+    <header className="sticky top-0 z-30 border-b border-brand-900/[0.06] bg-[#f6f8fc]/75 backdrop-blur-xl">
+      <div className="relative mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
+        <Link
+          href={backHref}
+          aria-label="Back"
+          className="grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-white/55 text-brand-700 shadow-[0_2px_10px_rgb(11_27_63/0.08)] backdrop-blur-xl transition hover:bg-white/80 active:scale-95"
+        >
+          <ChevronLeft size={22} strokeWidth={2.4} />
+        </Link>
+        <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-tight text-brand-900">
+          My profile
+        </h1>
+        <Avatar uid={uid} name={name} size={36} className="ring-brand-100" />
+      </div>
+    </header>
+  );
+}
 
 const roleName = { customer: "Customer", admin: "Administrator", accountant: "Accountant" } as const;
 
@@ -36,19 +57,8 @@ function Content() {
 
   return (
     <div className="min-h-screen bg-[#f6f8fc]">
-      <DashboardHeader wide={isStaff} />
+      <AccountHeader backHref={homeFor(profile.role)} name={profile.name} uid={user.uid} />
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-16 pt-6 sm:px-6 sm:pt-8">
-        <Link
-          href={homeFor(profile.role)}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-900/60 transition hover:text-brand-900"
-        >
-          <ArrowLeft size={16} /> Back to dashboard
-        </Link>
-
-        <div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl">My profile</h1>
-          <p className="mt-1 text-sm text-brand-900/55">Manage your photo, personal details and account security.</p>
-        </div>
 
         {/* Identity */}
         <Card className="overflow-hidden">
