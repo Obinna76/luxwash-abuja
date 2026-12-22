@@ -1,0 +1,167 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { collection, limit, onSnapshot, orderBy, query, Timestamp, where, type Query } from "firebase/firestore";
+import { getDb, isFirebaseConfigured } from "./firebase";
+import type { Item, ItemStatus } from "./items";
+import type { Payment } from "./payments";
+import type { Profile } from "./roles";
+import type { PlanDoc, Subscription } from "./subscriptions";
+
+function useQuery<T>(build: () => Query | null, deps: unknown[]) {
+  const [data, setData] = useState<T[]>([]);
+  const [loading, setLoading] = useState(isFirebaseConfigured);
+  useEffect(() => {
+    const q = isFirebaseConfigured ? build() : null;
+    if (!q) return;
+    return onSnapshot(
+      q,
+      (snap) => {
+        setData(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as T));
+        setLoading(false);
+      },
+      () => setLoading(false),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  return { data, loading };
+}
+
+export function usePlans() {
+  const r = useQuery<PlanDoc>(() => collection(getDb(), "plans"), []);
+  return { ...r, data: [...r.data].sort((a, b) => a.sort - b.sort) };
+}
+
+export function useMySubscriptions(uid: string | undefined) {
+  const r = useQuery<Subscription>(
+    () => (uid ? query(collection(getDb(), "subscriptions"), where("customer_id", "==", uid)) : null),
+    [uid],
+  );
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
+}
+
+export function useAllSubscriptions() {
+  const r = useQuery<Subscription>(() => collection(getDb(), "subscriptions"), []);
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
+}
+
+export function useRecentItems() {
+  return useQuery<Item>(
+    () => query(collection(getDb(), "items"), orderBy("created_at", "desc"), limit(300)),
+    [],
+  );
+}
+
+export type Customer = Profile & { id: string };
+
+export function useCustomers() {
+  return useQuery<Customer>(() => query(collection(getDb(), "users"), where("role", "==", "customer")), []);
+}
+
+export function useMyItems(uid: string | undefined) {
+  const r = useQuery<Item>(
+    () => (uid ? query(collection(getDb(), "items"), where("customer_id", "==", uid)) : null),
+    [uid],
+  );
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
+}
+
+export type Pickup = {
+  id: string;
+  customer_id: string;
+  customer_name?: string;
+  customer_phone?: string;
+  subscription_id?: string;
+  address?: string;
+  note?: string;
+  requested_date?: import("firebase/firestore").Timestamp | null;
+  item_count: number;
+  status: "requested" | "collected" | "cancelled" | string;
+  created_at: import("firebase/firestore").Timestamp | null;
+};
+
+export function useOpenPickups() {
+  const r = useQuery<Pickup>(() => query(collection(getDb(), "pickups"), where("status", "==", "requested")), []);
+  const sorted = [...r.data].sort(
+    (a, b) => (a.requested_date?.toMillis() ?? 0) - (b.requested_date?.toMillis() ?? 0),
+  );
+  return { ...r, data: sorted };
+}
+
+export function useMyPickups(uid: string | undefined) {
+  const r = useQuery<Pickup>(
+    () => (uid ? query(collection(getDb(), "pickups"), where("customer_id", "==", uid)) : null),
+    [uid],
+  );
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
+}
+
+export type HistoryEntry = {
+  id: string;
+  status: ItemStatus;
+  note: string;
+  changed_at: import("firebase/firestore").Timestamp | null;
+};
+
+export function useItemHistory(itemId: string) {
+  const r = useQuery<HistoryEntry>(
+    () => query(collection(getDb(), "items", itemId, "history"), orderBy("changed_at", "asc")),
+    [itemId],
+  );
+  return r;
+}
+
+export function useMyPayments(uid: string | undefined) {
+  const r = useQuery<Payment>(
+    () => (uid ? query(collection(getDb(), "payments"), where("customer_id", "==", uid)) : null),
+    [uid],
+  );
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
+}
+
+export function useAllPayments() {
+  return useQuery<Payment>(
+    () => query(collection(getDb(), "payments"), orderBy("created_at", "desc"), limit(200)),
+    [],
+  );
+}
+
+/** Payments created since `sinceMs` (epoch ms). Keep `sinceMs` stable across renders. */
+export function usePaymentsSince(sinceMs: number) {
+  return useQuery<Payment>(
+    () => query(collection(getDb(), "payments"), where("created_at", ">=", Timestamp.fromMillis(sinceMs)), limit(2000)),
+    [sinceMs],
+  );
+}
+
+export function useItemsSince(sinceMs: number) {
+  return useQuery<Item>(
+    () => query(collection(getDb(), "items"), where("created_at", ">=", Timestamp.fromMillis(sinceMs)), limit(5000)),
+    [sinceMs],
+  );
+}
+
+export function usePendingPayments() {
+  return useQuery<Payment>(() => query(collection(getDb(), "payments"), where("status", "==", "pending")), []);
+}
+
+/** Items waiting to go out (ready or out for delivery). */
+export function useDeliveryItems() {
+  return useQuery<Item>(
+    () => query(collection(getDb(), "items"), where("current_status", "in", ["ready", "out_for_delivery"])),
+    [],
+  );
+}
+
+export type UserRow = Profile & { id: string; disabled?: boolean; created_at?: Timestamp | null };
+
+export function useAllUsers() {
+  const r = useQuery<UserRow>(() => collection(getDb(), "users"), []);
+  const sorted = [...r.data].sort((a, b) => a.name.localeCompare(b.name));
+  return { ...r, data: sorted };
+}

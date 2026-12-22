@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isAdmin() { return signedIn() && myRole() == 'admin'; }
+    function isStaff() { return signedIn() && myRole() in ['admin', 'accountant']; }
+
+    match /users/{uid} {
+      // Customers read their own profile; staff can read all.
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+
+      // Public sign-up can only ever create a CUSTOMER profile for itself.
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'customer'
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'address', 'role', 'created_at']);
+
+      // Users can edit their own details but never their role. Admin can edit anyone.
+      allow update: if signedIn()
+        && ((request.auth.uid == uid && request.resource.data.role == resource.data.role) || isAdmin());
+
+      allow delete: if false;
+    }
+
+    match /plans/{planId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /subscriptions/{subId} {
+      allow read: if signedIn() && (resource.data.customer_id == request.auth.uid || isStaff());
+
+      // A customer can only request a PENDING plan for themselves, at the current plan price.
+      allow create: if signedIn()
+        && request.resource.data.customer_id == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.items_this_week == 0
+        && request.resource.data.keys().hasOnly(['customer_id', 'customer_name', 'customer_email', 'plan_id', 'plan_name', 'price', 'min_items', 'max_items', 'status', 'start_date', 'end_date', 'week_start', 'items_this_week', 'created_at'])
+        && get(/databases/$(database)/documents/plans/$(request.resource.data.plan_id)).data.active == true
+        && get(/databases/$(database)/documents/plans/$(request.resource.data.plan_id)).data.price == request.resource.data.price;
+
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+
+    // Only the admin logs and updates items, pickups and the tag counter.
+    match /items/{itemId} {
+      allow read: if signedIn() && (resource.data.customer_id == request.auth.uid || isStaff());
+      allow create, update: if isAdmin();
+      allow delete: if false;
+
+      match /history/{hid} {
+        allow read: if signedIn() && (get(/databases/$(database)/documents/items/$(itemId)).data.customer_id == request.auth.uid || isStaff());
+        allow create: if isAdmin();
+        allow update, delete: if false;
+      }
+    }
+
+    match /pickups/{pickupId} {
+      allow read: if signedIn() && (resource.data.customer_id == request.auth.uid || isStaff());
+
+      // Customers may request a pickup on their own ACTIVE plan; admin can create any.
+      allow create: if isAdmin() || (signedIn()
+        && request.resource.data.customer_id == request.auth.uid
+        && request.resource.data.status == 'requested'
+        && request.resource.data.item_count == 0
+        && request.resource.data.keys().hasOnly(['customer_id', 'customer_name', 'customer_phone', 'subscription_id', 'address', 'note', 'requested_date', 'status', 'item_count', 'created_at'])
+        && get(/databases/$(database)/documents/subscriptions/$(request.resource.data.subscription_id)).data.customer_id == request.auth.uid
+        && get(/databases/$(database)/documents/subscriptions/$(request.resource.data.subscription_id)).data.status == 'active');
+
+      // Customers may only cancel their own open request. Admin can update any.
+      allow update: if isAdmin() || (signedIn()
+        && resource.data.customer_id == request.auth.uid
+        && resource.data.status == 'requested'
+        && request.resource.data.status == 'cancelled'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+
+      allow delete: if false;
+    }
+
+    match /counters/{counterId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Customers submit a PENDING payment notice. Confirming or rejecting happens
+    // only through the server API (admin SDK), so no client can mark a payment paid.
+    match /payments/{paymentId} {
+      allow read: if signedIn() && (resource.data.customer_id == request.auth.uid || isStaff());
+      allow create: if signedIn()
+        && request.resource.data.customer_id == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.method == 'transfer'
+        && request.resource.data.keys().hasOnly(['customer_id', 'customer_name', 'subscription_id', 'plan_name', 'amount', 'method', 'reference', 'status', 'kind', 'created_at'])
+        && get(/databases/$(database)/documents/subscriptions/$(request.resource.data.subscription_id)).data.customer_id == request.auth.uid
+        && get(/databases/$(database)/documents/subscriptions/$(request.resource.data.subscription_id)).data.price == request.resource.data.amount
+        && get(/databases/$(database)/documents/subscriptions/$(request.resource.data.subscription_id)).data.status in ['pending', 'active'];
+      allow update, delete: if false;
+    }
+
+    // Every other collection is denied until its section is built.
+  }
+}
