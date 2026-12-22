@@ -10,7 +10,7 @@ import type { PlanDoc } from "@/lib/subscriptions";
 function PlanRow({ plan }: { plan: PlanDoc }) {
   const [f, setF] = useState({ price: plan.price, min: plan.min_items, max: plan.max_items, active: plan.active });
   const [state, setState] = useState<"" | "saving" | "saved" | "error">("");
-  const num = "w-28 rounded-xl border border-brand-100 bg-brand-50/60 px-3 py-2 text-sm";
+  const num = "w-28 rounded-lg border border-brand-900/10 bg-white px-3 py-2 text-sm outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
 
   async function save() {
     if (f.min < 1 || f.max < f.min || f.price < 0) return setState("error");
@@ -29,8 +29,8 @@ function PlanRow({ plan }: { plan: PlanDoc }) {
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-4 rounded-2xl bg-white p-5 shadow-card">
-      <p className="w-full text-lg font-extrabold text-brand-900 sm:w-28">{plan.name}</p>
+    <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card">
+      <p className="w-full text-base font-bold text-brand-900 sm:w-28">{plan.name}</p>
       <label className="text-xs font-bold text-brand-900/60">
         Price (₦)
         <input type="number" className={`${num} mt-1 block`} value={f.price} onChange={(e) => setF({ ...f, price: +e.target.value })} />
@@ -46,7 +46,7 @@ function PlanRow({ plan }: { plan: PlanDoc }) {
       <label className="flex items-center gap-2 pb-2 text-sm font-bold text-brand-900">
         <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Available
       </label>
-      <button onClick={save} className="rounded-full bg-brand-700 px-5 py-2.5 text-sm font-bold text-white">
+      <button onClick={save} className="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800">
         {state === "saving" ? "Saving…" : "Save"}
       </button>
       {state === "saved" && <span className="pb-2 text-sm font-semibold text-leaf-600">Saved</span>}
@@ -87,12 +87,12 @@ export function AdminPlans() {
   if (loading) return <p className="mt-6 text-sm text-brand-900/60">Loading…</p>;
 
   return (
-    <section className="mt-6 space-y-4">
+    <section className="space-y-4">
       {plans.length === 0 ? (
-        <div className="rounded-2xl bg-white p-6 shadow-card">
+        <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-6 shadow-card">
           <p className="font-bold text-brand-900">No plans yet.</p>
           <p className="mt-1 text-sm text-brand-900/60">Load Basic, Standard and Premium from the poster, then edit if needed.</p>
-          <button onClick={seed} disabled={seeding} className="mt-4 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">
+          <button onClick={seed} disabled={seeding} className="mt-4 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800 disabled:opacity-60">
             {seeding ? "Creating…" : "Load default plans"}
           </button>
           {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}

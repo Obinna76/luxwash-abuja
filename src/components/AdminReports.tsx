@@ -11,7 +11,7 @@ import { fmtDate, itemsUsed, renewalDue } from "@/lib/subscriptions";
 
 function Tile({ label, value, note }: { label: string; value: string | number; note?: string }) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-card">
+    <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card">
       <p className="text-xs font-bold text-brand-900/55">{label}</p>
       <p className="mt-1 text-2xl font-extrabold text-brand-900">{value}</p>
       {note && <p className="mt-0.5 text-xs font-semibold text-brand-900/45">{note}</p>}
@@ -20,7 +20,7 @@ function Tile({ label, value, note }: { label: string; value: string | number; n
 }
 
 const H = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="mb-3 mt-8 text-lg font-extrabold text-brand-900 first:mt-0">{children}</h2>
+  <h2 className="mb-3 mt-8 text-base font-bold text-brand-900 first:mt-0">{children}</h2>
 );
 
 function Finance() {
@@ -68,7 +68,7 @@ function Finance() {
     <button
       key={k}
       onClick={() => setG(k)}
-      className={`rounded-full px-4 py-1.5 text-sm font-bold ${g === k ? "bg-brand-700 text-white" : "bg-white text-brand-700 shadow-card"}`}
+      className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${g === k ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"}`}
     >
       {label}
     </button>
@@ -104,9 +104,9 @@ function Finance() {
 
       <H>Outstanding · {naira(outstandingTotal)}</H>
       {outstanding.length === 0 ? (
-        <p className="rounded-2xl bg-white p-5 text-sm text-brand-900/60 shadow-card">Nothing outstanding.</p>
+        <p className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">Nothing outstanding.</p>
       ) : (
-        <ul className="divide-y divide-brand-100/70 rounded-2xl bg-white shadow-card">
+        <ul className="divide-y divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white shadow-card">
           {outstanding.map((s) => (
             <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
               <div>
@@ -167,8 +167,8 @@ function Operations() {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <ColumnChart title="Items logged per week" subtitle="Last 8 weeks (Mon–Sun)" data={logged} format={(n) => `${n} items`} />
 
-        <div className="rounded-3xl bg-white p-5 shadow-card sm:p-6">
-          <h3 className="text-base font-extrabold text-brand-900">Where the clothes are now</h3>
+        <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card sm:p-6">
+          <h3 className="text-base font-bold text-brand-900">Where the clothes are now</h3>
           <p className="text-xs font-semibold text-brand-900/50">Items not yet delivered</p>
           <ul className="mt-4 space-y-3">
             {pipeline.map((p) => (
@@ -190,9 +190,9 @@ function Operations() {
 
       <H>Customers near or over their weekly limit</H>
       {limits.length === 0 ? (
-        <p className="rounded-2xl bg-white p-5 text-sm text-brand-900/60 shadow-card">Nobody is close to their limit this week.</p>
+        <p className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">Nobody is close to their limit this week.</p>
       ) : (
-        <ul className="divide-y divide-brand-100/70 rounded-2xl bg-white shadow-card">
+        <ul className="divide-y divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white shadow-card">
           {limits.map(({ s, used }) => {
             const over = used > s.max_items;
             return (
@@ -216,7 +216,7 @@ function Operations() {
 
 export function AdminReports({ role }: { role: "admin" | "accountant" }) {
   return (
-    <section className="mt-6">
+    <section>
       {role === "admin" && <Operations />}
       <Finance />
     </section>

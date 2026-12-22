@@ -1,12 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import {
+  BarChart3,
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
+  Layers,
+  PackagePlus,
+  Repeat,
+  Shirt,
+  Truck,
+  Users,
+} from "lucide-react";
 import { AdminUsers } from "@/components/AdminUsers";
 import { useAllSubscriptions, useDeliveryItems, useOpenPickups, usePendingPayments } from "@/lib/hooks";
 import { renewalDue } from "@/lib/subscriptions";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
+import { AdminOverview } from "@/components/AdminOverview";
 import { AdminSubscriptions } from "@/components/AdminSubscriptions";
 import { AdminPlans } from "@/components/AdminPlans";
 import { AdminIntake } from "@/components/AdminIntake";
@@ -15,21 +29,36 @@ import { AdminReports } from "@/components/AdminReports";
 import { AdminPayments } from "@/components/AdminPayments";
 import { AdminLogistics } from "@/components/AdminLogistics";
 
-type Tab = "reports" | "payments" | "intake" | "logistics" | "items" | "subscriptions" | "plans" | "users";
+type Tab = "overview" | "reports" | "payments" | "intake" | "logistics" | "items" | "subscriptions" | "plans" | "users";
 
-const LABELS: Partial<Record<Tab, string>> = {
-  logistics: "pickups & deliveries",
-  payments: "payments",
-  users: "users",
+const META: Record<Tab, { label: string; icon: LucideIcon; title: string; description: string }> = {
+  overview: { label: "Overview", icon: LayoutDashboard, title: "Overview", description: "What needs your attention today." },
+  intake: { label: "Log items", icon: PackagePlus, title: "Log collected items", description: "Record clothes collected from a customer and generate tags." },
+  logistics: { label: "Pickups & deliveries", icon: Truck, title: "Pickups & deliveries", description: "Collections to make and clean laundry to return." },
+  items: { label: "Items", icon: Shirt, title: "Items", description: "Track and update the status of every tagged item." },
+  payments: { label: "Payments", icon: CreditCard, title: "Payments", description: "Confirm transfers and record payments." },
+  reports: { label: "Reports", icon: BarChart3, title: "Reports", description: "Revenue, activity and customers at a glance." },
+  subscriptions: { label: "Subscriptions", icon: Repeat, title: "Subscriptions", description: "Activate, pause and end customer plans." },
+  plans: { label: "Plans & pricing", icon: Layers, title: "Plans & pricing", description: "Set prices and weekly item limits." },
+  users: { label: "Users", icon: Users, title: "Users", description: "Create accounts, change roles and reset passwords." },
 };
 
-/** Red count bubble shown on a tab when something needs attention. */
-function Badge({ n }: { n: number }) {
+const GROUPS: { title: string; tabs: Tab[] }[] = [
+  { title: "", tabs: ["overview"] },
+  { title: "Operations", tabs: ["intake", "logistics", "items"] },
+  { title: "Finance", tabs: ["payments", "reports"] },
+  { title: "Management", tabs: ["subscriptions", "plans", "users"] },
+];
+
+/** Count bubble shown on a nav item when something needs attention. */
+function Count({ n, active }: { n: number; active: boolean }) {
   if (n <= 0) return null;
   return (
     <span
       aria-label={`${n} need attention`}
-      className="ml-2 inline-flex min-w-[1.35rem] items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-extrabold leading-5 text-white"
+      className={`ml-auto inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 text-[11px] font-bold leading-5 ${
+        active ? "bg-white text-brand-700" : "bg-red-500 text-white"
+      }`}
     >
       {n}
     </span>
@@ -39,13 +68,13 @@ function Badge({ n }: { n: number }) {
 function Content() {
   const { profile } = useAuth();
   const isAdmin = profile?.role === "admin";
-  const tabs: Tab[] = isAdmin
-    ? ["intake", "logistics", "items", "payments", "reports", "subscriptions", "plans", "users"]
-    : ["payments", "reports", "subscriptions"];
-  const [tab, setTab] = useState<Tab>(tabs[0]);
+  const allowed: Tab[] = isAdmin
+    ? ["overview", "intake", "logistics", "items", "payments", "reports", "subscriptions", "plans", "users"]
+    : ["overview", "payments", "reports", "subscriptions"];
+  const [tab, setTab] = useState<Tab>("overview");
   const [intakeFor, setIntakeFor] = useState("");
 
-  // Live counts for the red badges.
+  // Live counts for the nav badges.
   const { data: pendingPayments } = usePendingPayments();
   const { data: subs } = useAllSubscriptions();
   const { data: openPickups } = useOpenPickups();
@@ -53,42 +82,112 @@ function Content() {
   const counts: Partial<Record<Tab, number>> = {
     payments: pendingPayments.length,
     subscriptions: subs.filter((s) => s.status === "pending" || renewalDue(s)).length,
-    logistics: openPickups.length + new Set(deliveries.map((d) => d.customer_id)).size,
+    logistics: isAdmin ? openPickups.length + new Set(deliveries.map((d) => d.customer_id)).size : 0,
   };
 
+  const go = (t: Tab) => {
+    setTab(t);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const meta = META[tab];
+  const groups = GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter((t) => allowed.includes(t)) })).filter((g) => g.tabs.length);
+
   return (
-    <>
-      <DashboardHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-extrabold text-brand-900 sm:text-3xl">
-          {isAdmin ? "Admin" : "Accountant"} dashboard
-        </h1>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {tabs.map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`inline-flex items-center rounded-full px-5 py-2 text-sm font-bold capitalize ${
-                tab === t ? "bg-brand-700 text-white" : "bg-white text-brand-700 shadow-card"
-              }`}
-            >
-              {LABELS[t] ?? t}
-              <Badge n={counts[t] ?? 0} />
-            </button>
-          ))}
+    <div className="min-h-screen bg-[#f6f8fc]">
+      <DashboardHeader wide />
+
+      {/* Mobile / tablet navigation */}
+      <nav aria-label="Dashboard sections" className="sticky top-16 z-20 border-b border-brand-900/[0.06] bg-white/95 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
+          {allowed.map((t) => {
+            const { label, icon: Icon } = META[t];
+            const active = tab === t;
+            return (
+              <button
+                key={t}
+                onClick={() => go(t)}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                  active ? "bg-brand-700 text-white" : "text-brand-900/70 hover:bg-brand-50"
+                }`}
+              >
+                <Icon size={16} /> {label}
+                <Count n={counts[t] ?? 0} active={active} />
+              </button>
+            );
+          })}
         </div>
-        {tab === "intake" && isAdmin && <AdminIntake key={intakeFor} initialSearch={intakeFor} />}
-        {tab === "logistics" && isAdmin && (
-          <AdminLogistics onLogItems={(name) => { setIntakeFor(name); setTab("intake"); }} />
-        )}
-        {tab === "items" && isAdmin && <AdminItems />}
-        {tab === "payments" && <AdminPayments />}
-        {tab === "reports" && profile && <AdminReports role={profile.role as "admin" | "accountant"} />}
-        {tab === "subscriptions" && <AdminSubscriptions canEdit={isAdmin} />}
-        {tab === "plans" && isAdmin && <AdminPlans />}
-        {tab === "users" && isAdmin && <AdminUsers />}
-      </main>
-    </>
+      </nav>
+
+      <div className="mx-auto flex max-w-7xl gap-8 px-4 sm:px-6">
+        {/* Desktop sidebar */}
+        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 overflow-y-auto py-8 lg:block">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-brand-900/40">
+            {isAdmin ? "Admin" : "Accounts"} workspace
+          </p>
+          <nav aria-label="Dashboard sections" className="mt-4 space-y-6">
+            {groups.map((g) => (
+              <div key={g.title || "top"}>
+                {g.title && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-900/35">{g.title}</p>}
+                <ul className="space-y-0.5">
+                  {g.tabs.map((t) => {
+                    const { label, icon: Icon } = META[t];
+                    const active = tab === t;
+                    return (
+                      <li key={t}>
+                        <button
+                          onClick={() => go(t)}
+                          aria-current={active ? "page" : undefined}
+                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                            active ? "bg-brand-700 text-white shadow-sm" : "text-brand-900/70 hover:bg-white hover:text-brand-900"
+                          }`}
+                        >
+                          <Icon size={17} className={active ? "" : "text-brand-900/40"} />
+                          {label}
+                          <Count n={counts[t] ?? 0} active={active} />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          <div className="mt-8 rounded-xl border border-brand-900/[0.06] bg-white p-4">
+            <ClipboardList size={18} className="text-brand-700" />
+            <p className="mt-2 text-xs leading-relaxed text-brand-900/60">
+              Signed in as <span className="font-semibold text-brand-900">{profile?.name}</span>. Changes save instantly and
+              update customers live.
+            </p>
+          </div>
+        </aside>
+
+        {/* Main content */}
+        <main className="min-w-0 flex-1 pb-16 pt-6 lg:pt-8">
+          <div className="mb-6 border-b border-brand-900/[0.06] pb-5">
+            <h1 className="text-2xl font-extrabold tracking-tight text-brand-900">{meta.title}</h1>
+            <p className="mt-1 text-sm text-brand-900/55">{meta.description}</p>
+          </div>
+
+          {tab === "overview" && <AdminOverview isAdmin={isAdmin} go={go} />}
+          {tab === "intake" && isAdmin && <AdminIntake key={intakeFor} initialSearch={intakeFor} />}
+          {tab === "logistics" && isAdmin && (
+            <AdminLogistics
+              onLogItems={(name) => {
+                setIntakeFor(name);
+                go("intake");
+              }}
+            />
+          )}
+          {tab === "items" && isAdmin && <AdminItems />}
+          {tab === "payments" && <AdminPayments />}
+          {tab === "reports" && profile && <AdminReports role={profile.role as "admin" | "accountant"} />}
+          {tab === "subscriptions" && <AdminSubscriptions canEdit={isAdmin} />}
+          {tab === "plans" && isAdmin && <AdminPlans />}
+          {tab === "users" && isAdmin && <AdminUsers />}
+        </main>
+      </div>
+    </div>
   );
 }
 

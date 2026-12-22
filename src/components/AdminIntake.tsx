@@ -12,7 +12,7 @@ import { currentWeek, itemsUsed } from "@/lib/subscriptions";
 
 type Line = { type: string; qty: number; notes: string };
 const MAX_PER_INTAKE = 100;
-const input = "rounded-xl border border-brand-100 bg-brand-50/60 px-3 py-2.5 text-sm outline-none focus:border-brand-500";
+const input = "rounded-lg border border-brand-900/10 bg-white px-3 py-2.5 text-sm text-brand-900 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
 
 export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) {
   const { user, profile } = useAuth();
@@ -134,10 +134,10 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
   }
 
   return (
-    <section className="mt-6 grid gap-6 lg:grid-cols-5">
+    <section className="grid gap-6 lg:grid-cols-5">
       <div className="space-y-5 lg:col-span-3">
-        <div className="rounded-3xl bg-white p-6 shadow-card">
-          <h2 className="text-lg font-extrabold text-brand-900">1. Customer</h2>
+        <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-6 shadow-card">
+          <h2 className="text-base font-bold text-brand-900">1. Customer</h2>
           {customer ? (
             <div className="mt-3 flex items-center justify-between rounded-2xl bg-brand-50 p-4">
               <div>
@@ -198,8 +198,8 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
           )}
         </div>
 
-        <div className={`rounded-3xl bg-white p-6 shadow-card ${!sub ? "pointer-events-none opacity-50" : ""}`}>
-          <h2 className="text-lg font-extrabold text-brand-900">2. Items collected</h2>
+        <div className={`rounded-2xl border border-brand-900/[0.06] bg-white p-6 shadow-card ${!sub ? "pointer-events-none opacity-50" : ""}`}>
+          <h2 className="text-base font-bold text-brand-900">2. Items collected</h2>
           <div className="mt-4 space-y-3">
             {lines.map((l, i) => (
               <div key={i} className="grid grid-cols-12 gap-2">
@@ -232,8 +232,8 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
       </div>
 
       <aside className="lg:col-span-2">
-        <div className="sticky top-4 rounded-3xl bg-white p-6 shadow-card">
-          <h2 className="text-lg font-extrabold text-brand-900">Summary</h2>
+        <div className="sticky top-36 rounded-2xl lg:top-24 border border-brand-900/[0.06] bg-white p-6 shadow-card">
+          <h2 className="text-base font-bold text-brand-900">Summary</h2>
           <p className="mt-3 text-4xl font-extrabold text-brand-700">{total}</p>
           <p className="text-sm font-semibold text-brand-900/55">items to log</p>
 
@@ -249,7 +249,7 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
           <button
             onClick={submit}
             disabled={busy || !sub || total < 1 || tooMany}
-            className="mt-5 w-full rounded-full bg-brand-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-brand-800 disabled:opacity-50"
+            className="mt-5 w-full rounded-lg bg-brand-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-brand-800 transition hover:bg-brand-800 disabled:opacity-50"
           >
             {busy ? "Saving…" : "Log items & generate tags"}
           </button>

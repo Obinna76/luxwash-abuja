@@ -32,13 +32,13 @@ export function ColumnChart({
   const last = data.length - 1;
 
   return (
-    <figure className="rounded-3xl bg-white p-5 shadow-card sm:p-6">
+    <figure className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <figcaption className="text-base font-extrabold text-brand-900">{title}</figcaption>
+          <figcaption className="text-base font-bold text-brand-900">{title}</figcaption>
           {subtitle && <p className="text-xs font-semibold text-brand-900/50">{subtitle}</p>}
         </div>
-        <button onClick={() => setTable(!table)} className="text-xs font-bold text-brand-700 underline">
+        <button onClick={() => setTable(!table)} className="text-xs font-semibold text-brand-700 hover:text-brand-800">
           {table ? "View chart" : "View as table"}
         </button>
       </div>
@@ -47,7 +47,7 @@ export function ColumnChart({
         <table className="mt-4 w-full text-left text-sm">
           <tbody>
             {data.map((d) => (
-              <tr key={d.label} className="border-t border-brand-100/70 first:border-0">
+              <tr key={d.label} className="border-t border-brand-900/[0.06] first:border-0">
                 <th className="py-2 font-semibold text-brand-900/70">{d.label}</th>
                 <td className="py-2 text-right font-bold text-brand-900">{format(d.value)}</td>
               </tr>

@@ -53,7 +53,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
 
   function PickupCard({ p }: { p: (typeof pickups)[number] }) {
     return (
-      <li className="rounded-2xl bg-white p-4 shadow-card">
+      <li className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="font-bold text-brand-900">{p.customer_name}</p>
@@ -73,18 +73,18 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                   href={whatsappTo(p.customer_phone, `Hello ${p.customer_name}, this is Lux-Wash. We will pick up your laundry on ${fmtDate(p.requested_date)}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full bg-leaf-50 px-3 py-1.5 text-xs font-bold text-leaf-600"
+                  className="inline-flex items-center gap-1 rounded-lg bg-leaf-50 px-3 py-1.5 text-xs font-bold text-leaf-600"
                 >
                   <MessageCircle size={12} /> WhatsApp
                 </a>
               )}
-              <button onClick={() => onLogItems(p.customer_name ?? "")} className="rounded-full bg-brand-700 px-3 py-1.5 text-xs font-bold text-white">
+              <button onClick={() => onLogItems(p.customer_name ?? "")} className="rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-800">
                 Log items
               </button>
               <button
                 disabled={busy === p.id}
                 onClick={() => run(p.id, () => updateDoc(doc(getDb(), "pickups", p.id), { status: "cancelled" }))}
-                className="rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50"
+                className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -104,14 +104,14 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
     );
 
   return (
-    <section className="mt-6 grid gap-8 lg:grid-cols-2">
+    <section className="grid gap-8 lg:grid-cols-2">
       <div>
-        <h2 className="text-lg font-extrabold text-brand-900">Pickups to collect</h2>
+        <h2 className="text-base font-bold text-brand-900">Pickups to collect</h2>
         {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
         {pLoading ? (
           <p className="mt-3 text-sm text-brand-900/60">Loading…</p>
         ) : pickups.length === 0 ? (
-          <p className="mt-3 rounded-2xl bg-white p-5 text-sm text-brand-900/60 shadow-card">No pickup requests right now.</p>
+          <p className="mt-3 rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">No pickup requests right now.</p>
         ) : (
           <>
             {section("Overdue", groups.overdue, "text-red-600")}
@@ -122,15 +122,15 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
       </div>
 
       <div>
-        <h2 className="text-lg font-extrabold text-brand-900">Deliveries</h2>
+        <h2 className="text-base font-bold text-brand-900">Deliveries</h2>
         {deliveries.length === 0 ? (
-          <p className="mt-3 rounded-2xl bg-white p-5 text-sm text-brand-900/60 shadow-card">No clothes are ready for delivery.</p>
+          <p className="mt-3 rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">No clothes are ready for delivery.</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {deliveries.map((d) => {
               const c = customers.find((x) => x.id === d.id);
               return (
-                <li key={d.id} className="rounded-2xl bg-white p-4 shadow-card">
+                <li key={d.id} className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <p className="font-bold text-brand-900">{d.name}</p>
@@ -150,7 +150,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                           href={whatsappTo(c.phone, `Hello ${d.name}, your Lux-Wash laundry (${d.ready.length + d.out.length} items) is ${d.out.length ? "on the way" : "ready for delivery"}.`)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-leaf-50 px-4 py-2 text-xs font-bold text-leaf-600"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-leaf-50 px-4 py-2 text-xs font-bold text-leaf-600"
                         >
                           <MessageCircle size={14} /> WhatsApp customer
                         </a>
@@ -159,7 +159,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                         <button
                           disabled={busy === d.id}
                           onClick={() => run(d.id, () => updateItemStatuses(d.ready, "out_for_delivery", "", actor))}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-brand-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-800 disabled:opacity-50"
                         >
                           <Truck size={14} /> Out for delivery ({d.ready.length})
                         </button>
@@ -168,7 +168,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                         <button
                           disabled={busy === d.id}
                           onClick={() => run(d.id, () => updateItemStatuses(d.out, "delivered", "", actor))}
-                          className="rounded-full bg-leaf-500 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                          className="rounded-lg bg-leaf-500 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
                         >
                           Mark delivered ({d.out.length})
                         </button>

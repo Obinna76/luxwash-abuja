@@ -1,12 +1,13 @@
 "use client";
 
+import { Badge } from "./dashboard/ui";
 import { useState } from "react";
 import { Copy, KeyRound, UserPlus } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { useAllUsers, useAllSubscriptions } from "@/lib/hooks";
 import { isLive } from "@/lib/subscriptions";
 
-const input = "w-full rounded-xl border border-brand-100 bg-brand-50/60 px-3 py-2.5 text-sm outline-none focus:border-brand-500";
+const input = "w-full rounded-lg border border-brand-900/10 bg-white px-3 py-2.5 text-sm text-brand-900 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
 const roleLabel: Record<string, string> = { customer: "Customer", accountant: "Accountant", admin: "Admin" };
 
 async function call(token: string, body: object) {
@@ -42,8 +43,8 @@ function CreateUser({ onDone }: { onDone: (msg: string) => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-3 rounded-3xl bg-white p-6 shadow-card sm:grid-cols-2">
-      <h2 className="flex items-center gap-2 text-lg font-extrabold text-brand-900 sm:col-span-2">
+    <form onSubmit={submit} className="grid gap-3 rounded-2xl border border-brand-900/[0.06] bg-white p-6 shadow-card sm:grid-cols-2">
+      <h2 className="flex items-center gap-2 text-base font-bold text-brand-900 sm:col-span-2">
         <UserPlus size={20} /> Create a user
       </h2>
       <input required placeholder="Full name" className={input} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
@@ -57,7 +58,7 @@ function CreateUser({ onDone }: { onDone: (msg: string) => void }) {
         <option value="admin">Admin (staff)</option>
       </select>
       {error && <p role="alert" className="text-sm font-semibold text-red-600 sm:col-span-2">{error}</p>}
-      <button disabled={busy} className="rounded-full bg-brand-700 px-6 py-3 text-sm font-bold text-white disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
+      <button disabled={busy} className="rounded-lg bg-brand-700 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-800 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
         {busy ? "Creating…" : "Create user"}
       </button>
     </form>
@@ -104,23 +105,23 @@ export function AdminUsers() {
   const planOf = (uid: string) => subs.find((s) => s.customer_id === uid && isLive(s));
 
   return (
-    <section className="mt-6 space-y-6">
+    <section className="space-y-6">
       <CreateUser onDone={(m) => setMsg(m)} />
 
       <div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <h2 className="mr-2 text-lg font-extrabold text-brand-900">All users · {users.length}</h2>
+          <h2 className="mr-2 text-base font-bold text-brand-900">All users · {users.length}</h2>
           {(["all", "customer", "accountant", "admin"] as const).map((r) => (
             <button
               key={r}
               onClick={() => setRoleFilter(r)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold capitalize ${roleFilter === r ? "bg-brand-700 text-white" : "bg-white text-brand-700 shadow-card"}`}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition capitalize ${roleFilter === r ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"}`}
             >
               {r}
             </button>
           ))}
           <input
-            className="ml-auto w-full rounded-full border border-brand-100 bg-white px-4 py-2 text-sm sm:w-64"
+            className="ml-auto w-full rounded-lg border border-brand-900/10 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 sm:w-64"
             placeholder="Search name, email, phone"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -154,15 +155,15 @@ export function AdminUsers() {
         {loading ? (
           <p className="text-sm text-brand-900/60">Loading…</p>
         ) : (
-          <div className="overflow-x-auto rounded-3xl bg-white shadow-card">
+          <div className="overflow-x-auto rounded-2xl border border-brand-900/[0.06] bg-white shadow-card">
             <table className="w-full min-w-[760px] text-left text-sm">
-              <thead className="text-xs uppercase tracking-wider text-brand-900/45">
+              <thead className="bg-brand-50/60 text-xs font-semibold uppercase tracking-wider text-brand-900/50">
                 <tr>
-                  <th className="p-4">Name</th>
-                  <th className="p-4">Contact</th>
-                  <th className="p-4">Role</th>
-                  <th className="p-4">Plan</th>
-                  <th className="p-4">Actions</th>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Contact</th>
+                  <th className="px-4 py-3">Role</th>
+                  <th className="px-4 py-3">Plan</th>
+                  <th className="px-4 py-3">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -170,12 +171,12 @@ export function AdminUsers() {
                   const plan = planOf(u.id);
                   const isSelf = u.id === user?.uid;
                   return (
-                    <tr key={u.id} className="border-t border-brand-100/70">
+                    <tr key={u.id} className="border-t border-brand-900/[0.06] transition hover:bg-brand-50/40">
                       <td className="p-4">
                         <p className="font-bold text-brand-900">
                           {u.name} {isSelf && <span className="text-xs text-brand-900/50">(you)</span>}
                         </p>
-                        {u.disabled && <span className="text-xs font-bold text-red-600">Disabled</span>}
+                        {u.disabled && <span className="mt-1 inline-block"><Badge tone="red">Disabled</Badge></span>}
                       </td>
                       <td className="p-4">
                         <p>{u.email}</p>
@@ -186,20 +187,20 @@ export function AdminUsers() {
                           disabled={isSelf || busy === u.id}
                           value={u.role}
                           onChange={(e) => act(u.id, { action: "setRole", uid: u.id, role: e.target.value }, `${u.name} is now ${roleLabel[e.target.value]}.`)}
-                          className="rounded-lg border border-brand-100 bg-brand-50/60 px-2 py-1.5 text-sm disabled:opacity-50"
+                          className="rounded-lg border border-brand-900/10 bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-500 disabled:opacity-50"
                         >
                           <option value="customer">Customer</option>
                           <option value="accountant">Accountant</option>
                           <option value="admin">Admin</option>
                         </select>
                       </td>
-                      <td className="p-4">{u.role === "customer" ? (plan ? `${plan.plan_name} · ${plan.status}` : "No plan") : "—"}</td>
+                      <td className="p-4">{u.role === "customer" ? (plan ? <Badge tone={plan.status === "active" ? "green" : plan.status === "pending" ? "amber" : "gray"}>{plan.plan_name} · {plan.status}</Badge> : <span className="text-brand-900/45">No plan</span>) : "—"}</td>
                       <td className="p-4">
                         <div className="flex flex-wrap gap-2">
                           <button
                             disabled={busy === `reset-${u.email}`}
                             onClick={() => resetLink(u.email)}
-                            className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 disabled:opacity-50"
                           >
                             <KeyRound size={13} /> Reset password
                           </button>
@@ -209,7 +210,7 @@ export function AdminUsers() {
                               onClick={() =>
                                 act(u.id, { action: "setDisabled", uid: u.id, disabled: !u.disabled }, `${u.name} ${u.disabled ? "enabled" : "disabled"}.`)
                               }
-                              className={`rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-50 ${u.disabled ? "bg-leaf-50 text-leaf-600" : "bg-red-50 text-red-700"}`}
+                              className={`rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${u.disabled ? "bg-leaf-50 text-leaf-600" : "bg-red-50 text-red-700"}`}
                             >
                               {u.disabled ? "Enable" : "Disable"}
                             </button>
