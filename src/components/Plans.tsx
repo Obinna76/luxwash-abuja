@@ -32,7 +32,7 @@ export function Plans() {
               key={p.id}
               className={`relative flex flex-col rounded-3xl p-6 transition hover:-translate-y-1 sm:p-7 ${
                 featured
-                  ? "bg-gradient-to-b from-brand-700 to-brand-900 text-white shadow-lift md:-my-3"
+                  ? "bg-linear-to-b from-brand-700 to-brand-900 text-white shadow-lift md:-my-3"
                   : "bg-white text-brand-900 shadow-card hover:shadow-lift"
               }`}
             >

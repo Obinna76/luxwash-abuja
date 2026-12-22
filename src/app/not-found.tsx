@@ -3,7 +3,7 @@ import { Logo } from "@/components/Logo";
 
 export default function NotFound() {
   return (
-    <main className="grid min-h-screen place-items-center bg-gradient-to-b from-white to-brand-50 px-4 text-center">
+    <main className="grid min-h-screen place-items-center bg-linear-to-b from-white to-brand-50 px-4 text-center">
       <div>
         <div className="mb-6 flex justify-center"><Logo /></div>
         <p className="text-6xl font-extrabold text-brand-700">404</p>

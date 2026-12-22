@@ -26,7 +26,7 @@ export function AuthShell({
   footer?: ReactNode;
 }) {
   return (
-    <main className="grid min-h-screen place-items-center bg-gradient-to-b from-white to-brand-50 px-4 py-10">
+    <main className="grid min-h-screen place-items-center bg-linear-to-b from-white to-brand-50 px-4 py-10">
       <div className="w-full max-w-md">
         <Link href="/" className="mb-6 flex justify-center" aria-label="Back to home">
           <Logo />
