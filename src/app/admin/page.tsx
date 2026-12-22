@@ -1,18 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
   ClipboardList,
   CreditCard,
   LayoutDashboard,
+  Menu,
   Layers,
   PackagePlus,
   Repeat,
   Shirt,
   Truck,
   Users,
+  X,
 } from "lucide-react";
 import { AdminUsers } from "@/components/AdminUsers";
 import { useAllSubscriptions, useDeliveryItems, useOpenPickups, usePendingPayments } from "@/lib/hooks";
@@ -73,6 +75,19 @@ function Content() {
     : ["overview", "payments", "reports", "subscriptions"];
   const [tab, setTab] = useState<Tab>("overview");
   const [intakeFor, setIntakeFor] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Lock page scroll and close on Escape while the mobile menu is open.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
 
   // Live counts for the nav badges.
   const { data: pendingPayments } = usePendingPayments();
@@ -87,6 +102,7 @@ function Content() {
 
   const go = (t: Tab) => {
     setTab(t);
+    setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
   const meta = META[tab];
@@ -96,28 +112,68 @@ function Content() {
     <div className="min-h-screen bg-[#f6f8fc]">
       <DashboardHeader wide />
 
-      {/* Mobile / tablet navigation */}
-      <nav aria-label="Dashboard sections" className="sticky top-16 z-20 border-b border-brand-900/[0.06] bg-white/95 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-2 sm:px-6">
-          {allowed.map((t) => {
-            const { label, icon: Icon } = META[t];
-            const active = tab === t;
-            return (
-              <button
-                key={t}
-                onClick={() => go(t)}
-                aria-current={active ? "page" : undefined}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                  active ? "bg-brand-700 text-white" : "text-brand-900/70 hover:bg-brand-50"
-                }`}
-              >
-                <Icon size={16} /> {label}
-                <Count n={counts[t] ?? 0} active={active} />
-              </button>
-            );
-          })}
+      {/* Mobile / tablet: hamburger bar that opens the section menu */}
+      <div className="sticky top-16 z-20 border-b border-brand-900/[0.06] bg-white/95 backdrop-blur lg:hidden">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <button
+            onClick={() => setMenuOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            className="grid h-10 w-10 place-items-center rounded-lg bg-brand-50 text-brand-700 transition hover:bg-brand-100"
+          >
+            <Menu size={20} />
+          </button>
+          <p className="min-w-0 flex-1 truncate text-sm font-bold text-brand-900">{meta.title}</p>
+          <span className="text-xs font-semibold text-brand-900/45">{isAdmin ? "Admin" : "Accounts"}</span>
         </div>
-      </nav>
+      </div>
+
+      {/* Mobile menu modal (same sections as the desktop sidebar) */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Dashboard sections" id="mobile-menu">
+          <button className="absolute inset-0 bg-brand-900/40 backdrop-blur-[2px]" onClick={() => setMenuOpen(false)} aria-label="Close menu" />
+          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-[#f6f8fc] shadow-lift">
+            <div className="flex h-14 items-center justify-between border-b border-brand-900/[0.06] bg-white px-4">
+              <p className="text-sm font-extrabold text-brand-900">{isAdmin ? "Admin" : "Accounts"} workspace</p>
+              <button onClick={() => setMenuOpen(false)} aria-label="Close menu" className="grid h-9 w-9 place-items-center rounded-lg text-brand-900/60 hover:bg-brand-50">
+                <X size={20} />
+              </button>
+            </div>
+            <nav aria-label="Dashboard sections" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+              {groups.map((g) => (
+                <div key={g.title || "top"}>
+                  {g.title && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-900/35">{g.title}</p>}
+                  <ul className="space-y-0.5">
+                    {g.tabs.map((t) => {
+                      const { label, icon: Icon } = META[t];
+                      const active = tab === t;
+                      return (
+                        <li key={t}>
+                          <button
+                            onClick={() => go(t)}
+                            aria-current={active ? "page" : undefined}
+                            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition ${
+                              active ? "bg-brand-700 text-white shadow-sm" : "text-brand-900/70 hover:bg-white hover:text-brand-900"
+                            }`}
+                          >
+                            <Icon size={17} className={active ? "" : "text-brand-900/40"} />
+                            {label}
+                            <Count n={counts[t] ?? 0} active={active} />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </nav>
+            <p className="border-t border-brand-900/[0.06] bg-white px-4 py-3 text-xs text-brand-900/55">
+              Signed in as <span className="font-semibold text-brand-900">{profile?.name}</span>
+            </p>
+          </aside>
+        </div>
+      )}
 
       <div className="mx-auto flex max-w-7xl gap-8 px-4 sm:px-6">
         {/* Desktop sidebar */}
