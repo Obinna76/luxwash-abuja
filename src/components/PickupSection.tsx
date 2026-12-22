@@ -2,18 +2,31 @@
 
 import { useState } from "react";
 import { addDoc, collection, doc, serverTimestamp, Timestamp, updateDoc } from "firebase/firestore";
-import { CalendarPlus } from "lucide-react";
+import { CalendarCheck, Loader2, MapPin, Truck } from "lucide-react";
 import { getDb } from "@/lib/firebase";
 import { useMyPickups } from "@/lib/hooks";
 import type { Profile } from "@/lib/roles";
 import { fmtDate } from "@/lib/subscriptions";
+import { Badge, Card, CardHeader, inputClass, labelClass, primaryBtn, secondaryBtn, type BadgeTone } from "./dashboard/ui";
 
-const input = "w-full rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-sm outline-none focus:border-brand-500 focus:bg-white";
 const today = () => new Date().toLocaleDateString("en-CA"); // yyyy-mm-dd, local time
 
-const label: Record<string, string> = { requested: "Requested", collected: "Collected", cancelled: "Cancelled" };
+const label: Record<string, [string, BadgeTone]> = {
+  requested: ["Requested", "blue"],
+  collected: ["Collected", "green"],
+  cancelled: ["Cancelled", "gray"],
+};
 
-export function PickupSection({ uid, profile, subscriptionId }: { uid: string; profile: Profile; subscriptionId: string }) {
+export function PickupSection({
+  uid,
+  profile,
+  subscriptionId,
+}: {
+  uid: string;
+  profile: Profile;
+  /** Pickups can only be booked on an active plan. */
+  subscriptionId: string | null;
+}) {
   const { data: pickups } = useMyPickups(uid);
   const [date, setDate] = useState("");
   const [address, setAddress] = useState(profile.address ?? "");
@@ -22,9 +35,11 @@ export function PickupSection({ uid, profile, subscriptionId }: { uid: string; p
   const [error, setError] = useState("");
 
   const open = pickups.find((p) => p.status === "requested");
+  const past = pickups.filter((p) => p.status !== "requested").slice(0, 5);
 
   async function request(e: React.FormEvent) {
     e.preventDefault();
+    if (!subscriptionId) return;
     setError("");
     if (!date || date < today()) return setError("Choose today or a future date.");
     setBusy(true);
@@ -50,6 +65,7 @@ export function PickupSection({ uid, profile, subscriptionId }: { uid: string; p
   }
 
   async function cancel(id: string) {
+    if (!window.confirm("Cancel this pickup request?")) return;
     try {
       await updateDoc(doc(getDb(), "pickups", id), { status: "cancelled" });
     } catch {
@@ -58,59 +74,92 @@ export function PickupSection({ uid, profile, subscriptionId }: { uid: string; p
   }
 
   return (
-    <section>
-      <h2 className="text-xl font-extrabold text-brand-900">Pickups</h2>
+    <Card id="pickups">
+      <CardHeader icon={Truck} title="Pickups" subtitle="Schedule a collection from your door" />
 
-      {open ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-leaf-50 p-5">
-          <div>
-            <p className="font-bold text-leaf-600">Pickup requested for {fmtDate(open.requested_date)}</p>
-            <p className="text-sm text-brand-900/65">{open.address}</p>
-          </div>
-          <button onClick={() => cancel(open.id)} className="rounded-full bg-white px-4 py-2 text-sm font-bold text-red-600 shadow-card">
-            Cancel request
-          </button>
-        </div>
-      ) : (
-        <form onSubmit={request} className="mt-4 space-y-4 rounded-3xl bg-white p-6 shadow-card">
-          <p className="flex items-center gap-2 font-bold text-brand-900">
-            <CalendarPlus size={18} className="text-brand-700" /> Request a pickup
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <label className="text-sm font-bold text-brand-900">
-              Pickup date
-              <input type="date" min={today()} required className={`${input} mt-1`} value={date} onChange={(e) => setDate(e.target.value)} />
-            </label>
-            <label className="text-sm font-bold text-brand-900">
-              Pickup address
-              <input required className={`${input} mt-1`} value={address} onChange={(e) => setAddress(e.target.value)} />
-            </label>
-          </div>
-          <label className="block text-sm font-bold text-brand-900">
-            Note (optional)
-            <input className={`${input} mt-1`} placeholder="e.g. call when you arrive" value={note} onChange={(e) => setNote(e.target.value)} />
-          </label>
-          {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}
-          <button disabled={busy} className="rounded-full bg-brand-700 px-6 py-3 text-sm font-bold text-white disabled:opacity-60">
-            {busy ? "Sending…" : "Request pickup"}
-          </button>
-        </form>
-      )}
-      {open && error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
-
-      {pickups.some((p) => p.status !== "requested") && (
-        <ul className="mt-4 divide-y divide-brand-100/70 rounded-2xl bg-white shadow-card">
-          {pickups.filter((p) => p.status !== "requested").slice(0, 8).map((p) => (
-            <li key={p.id} className="flex items-center justify-between p-4 text-sm">
-              <span className="font-bold text-brand-900">{fmtDate(p.requested_date ?? p.created_at)}</span>
-              <span className="text-brand-900/65">
-                {label[p.status] ?? p.status}
-                {p.status === "collected" && ` · ${p.item_count} items`}
+      <div className="p-5 sm:p-6">
+        {open ? (
+          <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-4">
+            <div className="flex items-start gap-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-700 text-white">
+                <CalendarCheck size={18} />
               </span>
-            </li>
-          ))}
-        </ul>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-medium text-brand-900/55">Upcoming pickup</p>
+                <p className="font-bold text-brand-900">{fmtDate(open.requested_date)}</p>
+                {open.address && (
+                  <p className="mt-1 flex items-start gap-1.5 text-sm text-brand-900/65">
+                    <MapPin size={14} className="mt-0.5 shrink-0" /> {open.address}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button onClick={() => cancel(open.id)} className={`${secondaryBtn} mt-4 w-full text-red-600 hover:bg-red-50`}>
+              Cancel request
+            </button>
+          </div>
+        ) : !subscriptionId ? (
+          <p className="rounded-xl bg-brand-50/60 p-4 text-sm text-brand-900/65">
+            Pickups open once your plan is active. Complete payment to start booking collections.
+          </p>
+        ) : (
+          <form onSubmit={request} className="space-y-4">
+            <label className={labelClass}>
+              Pickup date
+              <input
+                type="date"
+                min={today()}
+                required
+                className={inputClass}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+              />
+            </label>
+            <label className={labelClass}>
+              Pickup address
+              <input required className={inputClass} value={address} onChange={(e) => setAddress(e.target.value)} />
+            </label>
+            <label className={labelClass}>
+              Note <span className="font-normal text-brand-900/45">(optional)</span>
+              <input
+                className={inputClass}
+                placeholder="e.g. Call when you arrive"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+              />
+            </label>
+            <button disabled={busy} className={`${primaryBtn} w-full`}>
+              {busy && <Loader2 size={16} className="animate-spin" />}
+              {busy ? "Sending…" : "Request pickup"}
+            </button>
+          </form>
+        )}
+        {error && (
+          <p role="alert" className="mt-3 text-sm font-semibold text-red-600">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {past.length > 0 && (
+        <div className="border-t border-brand-900/[0.06]">
+          <p className="px-5 pt-4 text-xs font-semibold uppercase tracking-wider text-brand-900/45 sm:px-6">History</p>
+          <ul className="divide-y divide-brand-900/[0.06]">
+            {past.map((p) => {
+              const [text, t] = label[p.status] ?? [p.status, "gray"];
+              return (
+                <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm sm:px-6">
+                  <span>
+                    <span className="font-semibold text-brand-900">{fmtDate(p.requested_date ?? p.created_at)}</span>
+                    {p.status === "collected" && <span className="text-brand-900/55"> · {p.item_count} items</span>}
+                  </span>
+                  <Badge tone={t}>{text}</Badge>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
-    </section>
+    </Card>
   );
 }

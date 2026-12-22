@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import { ArrowRight, CalendarClock, Clock, Gauge, Info, PackageCheck, Shirt, Sparkles, X } from "lucide-react";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
@@ -8,13 +10,74 @@ import { MyClothes } from "@/components/MyClothes";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
+import { ProfileCard } from "@/components/ProfileCard";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
-import { useMySubscriptions } from "@/lib/hooks";
-import { isLive, itemsUsed, renewalDue } from "@/lib/subscriptions";
+import { SupportCard } from "@/components/SupportCard";
+import { Skeleton, secondaryBtn } from "@/components/dashboard/ui";
+import { useMyItems, useMyPayments, useMyPickups, useMySubscriptions } from "@/lib/hooks";
+import { fmtDate, isLive, itemsUsed, renewalDue, statusLabel } from "@/lib/subscriptions";
+
+function greeting(d = new Date()) {
+  const h = d.getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
+function Stat({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
+  return (
+    <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-medium text-brand-900/55 sm:text-sm">{label}</p>
+        <Icon size={16} className="text-brand-900/30" />
+      </div>
+      <p className="mt-2 truncate text-xl font-extrabold tracking-tight text-brand-900 sm:text-2xl">{value}</p>
+      {hint && <p className="mt-0.5 truncate text-xs text-brand-900/50">{hint}</p>}
+    </div>
+  );
+}
+
+function NextStep({ tone, icon: Icon, title, text, href, cta }: {
+  tone: "brand" | "amber" | "green";
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  href?: string;
+  cta?: string;
+}) {
+  const [box, ic] = {
+    brand: ["border-brand-200 bg-brand-50/70", "text-brand-700"],
+    amber: ["border-amber-200 bg-amber-50/70", "text-amber-600"],
+    green: ["border-leaf-500/25 bg-leaf-50", "text-leaf-600"],
+  }[tone];
+  return (
+    <div className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 ${box}`}>
+      <div className="flex items-start gap-3">
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-white shadow-sm ${ic}`}>
+          <Icon size={18} />
+        </span>
+        <div>
+          <p className="font-semibold text-brand-900">{title}</p>
+          <p className="text-sm text-brand-900/65">{text}</p>
+        </div>
+      </div>
+      {href && cta && (
+        <a
+          href={href}
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800"
+        >
+          {cta} <ArrowRight size={16} />
+        </a>
+      )}
+    </div>
+  );
+}
 
 function Content() {
   const { user, profile } = useAuth();
-  const { data: subs, loading } = useMySubscriptions(user?.uid);
+  const uid = user?.uid;
+  const { data: subs, loading } = useMySubscriptions(uid);
+  const { data: items } = useMyItems(uid);
+  const { data: pickups } = useMyPickups(uid);
+  const { data: payments } = useMyPayments(uid);
   const [choosing, setChoosing] = useState(false);
 
   const live = subs.filter(isLive);
@@ -24,50 +87,136 @@ function Content() {
   const payable = waiting ?? (current && (current.status === "pending" || renewalDue(current)) ? current : null);
   const showPicker = !loading && (live.length === 0 || (choosing && !waiting));
 
+  const inProgress = items.filter((i) => !["ready", "out_for_delivery", "delivered"].includes(i.current_status)).length;
+  const ready = items.filter((i) => i.current_status === "ready" || i.current_status === "out_for_delivery").length;
+  const openPickup = pickups.find((p) => p.status === "requested");
+  const paymentNoticeSent = payable && payments.some((p) => p.subscription_id === payable.id && p.status === "pending");
+  const isActive = current?.status === "active";
+  const firstName = profile?.name.split(" ")[0] ?? "";
+
+  // The single most useful thing for the customer to do next.
+  let next: React.ComponentProps<typeof NextStep> | null = null;
+  if (!loading) {
+    if (live.length === 0)
+      next = { tone: "brand", icon: Sparkles, title: "Choose a plan to get started", text: "Pick the plan that fits your household. You can change it any time." };
+    else if (payable && paymentNoticeSent)
+      next = { tone: "amber", icon: Clock, title: "We're confirming your payment", text: "This usually takes a short while. Your plan updates automatically once confirmed." };
+    else if (payable)
+      next = {
+        tone: "amber",
+        icon: Info,
+        title: payable.status === "pending" ? "Complete payment to activate your plan" : "Your plan renews soon",
+        text: "Transfer to our account, then tell us your reference so we can confirm it.",
+        href: "#payments",
+        cta: "Pay now",
+      };
+    else if (ready > 0)
+      next = { tone: "green", icon: PackageCheck, title: `${ready} item${ready > 1 ? "s" : ""} ready for delivery`, text: "Your clean laundry is on its way back to you.", href: "#clothes", cta: "View items" };
+    else if (isActive && !openPickup)
+      next = { tone: "brand", icon: CalendarClock, title: "Book your next pickup", text: "Choose a date and we'll collect from your door.", href: "#pickups", cta: "Schedule pickup" };
+  }
+
   return (
-    <>
+    <div className="min-h-screen bg-[#f6f8fc]">
       <DashboardHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-8 sm:px-6">
-        <div>
-          <h1 className="text-2xl font-extrabold text-brand-900 sm:text-3xl">Hi, {profile?.name.split(" ")[0]} 👋</h1>
-          <p className="mt-1 text-brand-900/60">Manage your laundry plan here.</p>
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-8 sm:px-6">
+        {/* Page heading */}
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-medium text-brand-900/50">
+              {new Date().toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" })}
+            </p>
+            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl">
+              {greeting()}, {firstName}
+            </h1>
+          </div>
+          <p className="text-sm text-brand-900/55">Here&apos;s an overview of your laundry.</p>
         </div>
 
-        {loading && <p className="text-sm text-brand-900/60">Loading…</p>}
-
-        {current && <SubscriptionCard sub={current} onUpgrade={over && !waiting ? () => setChoosing(true) : undefined} />}
+        {next && <NextStep {...next} />}
 
         {waiting && (
-          <div className="rounded-3xl bg-amber-50 p-5 text-sm text-amber-900">
-            <p className="font-bold">New plan requested: {waiting.plan_name}</p>
-            <p className="mt-1">It will replace your current plan once payment is confirmed.</p>
+          <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-white p-4 text-sm shadow-card sm:p-5">
+            <Info size={18} className="mt-0.5 shrink-0 text-brand-700" />
+            <p className="text-brand-900/70">
+              <span className="font-semibold text-brand-900">Plan change requested: {waiting.plan_name}.</span> It
+              replaces your current plan once payment is confirmed.
+            </p>
           </div>
         )}
 
+        {/* Plan chooser */}
         {showPicker && (
-          <div>
-            <h2 className="mb-4 text-lg font-extrabold text-brand-900">
-              {live.length === 0 ? "Choose a plan to get started" : "Choose your new plan"}
-            </h2>
-            <PlanPicker onDone={() => setChoosing(false)} />
+          <section className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card sm:p-6">
+            <div className="mb-6 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold text-brand-900">
+                  {live.length === 0 ? "Choose your plan" : "Choose a new plan"}
+                </h2>
+                <p className="text-sm text-brand-900/55">Monthly billing. Free pickup and delivery on every plan.</p>
+              </div>
+              {live.length > 0 && (
+                <button onClick={() => setChoosing(false)} className={secondaryBtn} aria-label="Close plan chooser">
+                  <X size={16} /> <span className="hidden sm:inline">Cancel</span>
+                </button>
+              )}
+            </div>
+            <PlanPicker onDone={() => setChoosing(false)} currentPlanId={current?.plan_id} />
+          </section>
+        )}
+
+        {/* Summary tiles */}
+        {loading ? (
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-[104px] rounded-2xl" />
+            ))}
           </div>
+        ) : (
+          current && (
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+              <Stat icon={Sparkles} label="Plan" value={current.plan_name} hint={statusLabel[current.status]} />
+              <Stat
+                icon={Gauge}
+                label="Items this week"
+                value={isActive ? `${itemsUsed(current)} / ${current.max_items}` : "—"}
+                hint={isActive ? "Resets every 7 days" : "Starts when active"}
+              />
+              <Stat icon={Shirt} label="In progress" value={String(inProgress)} hint={ready ? `${ready} ready` : "Being cleaned"} />
+              <Stat
+                icon={CalendarClock}
+                label="Next pickup"
+                value={openPickup ? fmtDate(openPickup.requested_date) : "None"}
+                hint={openPickup ? "Requested" : isActive ? "Schedule one below" : "—"}
+              />
+            </div>
+          )
         )}
 
-        {current && !showPicker && !waiting && (
-          <button onClick={() => setChoosing(true)} className="text-sm font-bold text-brand-700 underline">
-            Change my plan
-          </button>
-        )}
+        {/* Main grid */}
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            {current && (
+              <SubscriptionCard
+                sub={current}
+                onUpgrade={over && !waiting ? () => setChoosing(true) : undefined}
+                onChange={!showPicker && !waiting ? () => setChoosing(true) : undefined}
+              />
+            )}
+            {uid && <MyClothes uid={uid} />}
+          </div>
 
-        {user && <PaymentSection uid={user.uid} payable={payable} />}
-
-        {user && profile && current?.status === "active" && (
-          <PickupSection uid={user.uid} profile={profile} subscriptionId={current.id} />
-        )}
-
-        {user && <MyClothes uid={user.uid} />}
+          <div className="space-y-6">
+            {uid && profile && current && (
+              <PickupSection uid={uid} profile={profile} subscriptionId={isActive ? current.id : null} />
+            )}
+            {uid && <PaymentSection uid={uid} payable={payable} />}
+            {uid && profile && <ProfileCard uid={uid} profile={profile} />}
+            <SupportCard name={profile?.name} />
+          </div>
+        </div>
       </main>
-    </>
+    </div>
   );
 }
 

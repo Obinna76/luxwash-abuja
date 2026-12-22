@@ -2,14 +2,38 @@
 
 import { useState } from "react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
-import { Landmark, MessageCircle } from "lucide-react";
+import { Check, Copy, Loader2, MessageCircle, Receipt, Wallet } from "lucide-react";
 import { getDb } from "@/lib/firebase";
 import { useMyPayments } from "@/lib/hooks";
-import { paymentStatusLabel } from "@/lib/payments";
+import { paymentStatusLabel, type PaymentStatus } from "@/lib/payments";
 import { business, naira, whatsappLink } from "@/lib/site";
 import { fmtDate, type Subscription } from "@/lib/subscriptions";
+import { Badge, Card, CardHeader, EmptyState, inputClass, labelClass, primaryBtn, type BadgeTone } from "./dashboard/ui";
 
-const tone = { pending: "bg-amber-50 text-amber-700", confirmed: "bg-leaf-50 text-leaf-600", rejected: "bg-red-50 text-red-700" };
+const tone: Record<PaymentStatus, BadgeTone> = { pending: "amber", confirmed: "green", rejected: "red" };
+
+function CopyButton({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard unavailable – the number is still visible to copy by hand */
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      aria-label="Copy account number"
+      className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-brand-700 transition hover:bg-brand-100"
+    >
+      {copied ? <Check size={14} /> : <Copy size={14} />} {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
 
 /** `payable` is the subscription that currently needs a payment (new plan or renewal), if any. */
 export function PaymentSection({ uid, payable }: { uid: string; payable: Subscription | null }) {
@@ -46,73 +70,107 @@ export function PaymentSection({ uid, payable }: { uid: string; payable: Subscri
     setBusy(false);
   }
 
-  if (!payable && payments.length === 0) return null;
-
   return (
-    <section>
-      <h2 className="text-xl font-extrabold text-brand-900">Payments</h2>
+    <Card id="payments">
+      <CardHeader icon={Wallet} title="Payments" subtitle="Bank transfer details and history" />
 
       {payable && (
-        <div className="mt-4 rounded-3xl bg-white p-6 shadow-card">
-          <p className="flex items-center gap-2 font-bold text-brand-900">
-            <Landmark size={18} className="text-brand-700" />
-            {kind === "new" ? "Pay to activate" : "Renew"} your {payable.plan_name} plan: {naira(payable.price)}
-          </p>
-          <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-3">
-            <div><dt className="text-xs font-bold uppercase text-brand-900/45">Account name</dt><dd className="font-bold">{business.bank.accountName}</dd></div>
-            <div><dt className="text-xs font-bold uppercase text-brand-900/45">Account number</dt><dd className="text-lg font-extrabold text-brand-700">{business.bank.accountNumber}</dd></div>
-            <div><dt className="text-xs font-bold uppercase text-brand-900/45">Bank</dt><dd className="font-bold">{business.bank.bankName}</dd></div>
-          </dl>
+        <div className="border-b border-brand-900/[0.06] p-5 sm:p-6">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold text-brand-900">
+              {kind === "new" ? "Activate" : "Renew"} {payable.plan_name}
+            </p>
+            <p className="text-xl font-extrabold tracking-tight text-brand-900">{naira(payable.price)}</p>
+          </div>
+
+          <div className="mt-4 rounded-xl bg-brand-50/70 p-4">
+            <p className="text-xs font-medium text-brand-900/55">Account number</p>
+            <div className="mt-0.5 flex items-center justify-between gap-2">
+              <p className="text-xl font-extrabold tracking-wider text-brand-900 tabular-nums">
+                {business.bank.accountNumber}
+              </p>
+              <CopyButton value={business.bank.accountNumber} />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 border-t border-brand-900/[0.06] pt-3 text-sm">
+              <div>
+                <p className="text-xs font-medium text-brand-900/55">Bank</p>
+                <p className="font-semibold text-brand-900">{business.bank.bankName}</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-brand-900/55">Account name</p>
+                <p className="font-semibold text-brand-900">{business.bank.accountName}</p>
+              </div>
+            </div>
+          </div>
 
           {waiting ? (
-            <p className="mt-4 rounded-2xl bg-amber-50 p-4 text-sm font-semibold text-amber-800">
-              Thanks. We received your payment notice and will confirm it shortly.
-            </p>
+            <div className="mt-4 flex gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-amber-900">
+              <Loader2 size={18} className="mt-0.5 shrink-0 animate-spin text-amber-600" />
+              <p>
+                <span className="font-semibold">Payment notice received.</span> We&apos;ll confirm your transfer
+                shortly. You&apos;ll see the update here.
+              </p>
+            </div>
           ) : (
-            <form onSubmit={submit} className="mt-4 flex flex-wrap items-end gap-3">
-              <label className="min-w-0 flex-1 text-sm font-bold text-brand-900">
-                After transferring, enter your transfer reference or sender name
+            <form onSubmit={submit} className="mt-4 space-y-3">
+              <label className={labelClass}>
+                Transfer reference or sender name
                 <input
                   required
-                  className="mt-1 w-full rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-sm outline-none focus:border-brand-500"
+                  className={inputClass}
+                  placeholder="e.g. John Okafor or TRF-123456"
                   value={reference}
                   onChange={(e) => setReference(e.target.value)}
                 />
               </label>
-              <button disabled={busy} className="rounded-full bg-brand-700 px-6 py-3 text-sm font-bold text-white disabled:opacity-60">
-                {busy ? "Sending…" : "I have paid"}
+              <button disabled={busy} className={`${primaryBtn} w-full`}>
+                {busy && <Loader2 size={16} className="animate-spin" />}
+                {busy ? "Sending…" : "I have made the transfer"}
               </button>
             </form>
           )}
-          {error && <p role="alert" className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-2 text-sm font-semibold text-red-600">
+              {error}
+            </p>
+          )}
 
           <a
-            href={whatsappLink(`Hello Lux-Wash, I have paid ${naira(payable.price)} for my ${payable.plan_name} plan. My name is ${payable.customer_name}.`)}
+            href={whatsappLink(
+              `Hello Lux-Wash, I have paid ${naira(payable.price)} for my ${payable.plan_name} plan. My name is ${payable.customer_name}.`,
+            )}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-leaf-600"
+            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-leaf-600 hover:text-leaf-500"
           >
             <MessageCircle size={16} /> Send proof of payment on WhatsApp
           </a>
         </div>
       )}
 
-      {payments.length > 0 && (
-        <ul className="mt-4 divide-y divide-brand-100/70 rounded-2xl bg-white shadow-card">
-          {payments.slice(0, 8).map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
-              <div>
-                <p className="font-bold text-brand-900">{naira(p.amount)} · {p.plan_name}</p>
-                <p className="text-xs text-brand-900/50">
-                  {fmtDate(p.created_at)}{p.reference ? ` · ${p.reference}` : ""}
-                  {p.status === "rejected" && p.reject_reason ? ` · ${p.reject_reason}` : ""}
+      {payments.length > 0 ? (
+        <ul className="divide-y divide-brand-900/[0.06]">
+          {payments.slice(0, 6).map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-brand-900">
+                  {naira(p.amount)} <span className="font-normal text-brand-900/55">· {p.plan_name}</span>
                 </p>
+                <p className="truncate text-xs text-brand-900/50">
+                  {fmtDate(p.created_at)}
+                  {p.reference ? ` · ${p.reference}` : ""}
+                </p>
+                {p.status === "rejected" && p.reject_reason && (
+                  <p className="mt-0.5 text-xs text-red-600">{p.reject_reason}</p>
+                )}
               </div>
-              <span className={`rounded-full px-3 py-1 text-xs font-bold ${tone[p.status]}`}>{paymentStatusLabel[p.status]}</span>
+              <Badge tone={tone[p.status]}>{paymentStatusLabel[p.status]}</Badge>
             </li>
           ))}
         </ul>
+      ) : (
+        !payable && <EmptyState icon={Receipt} title="No payments yet" text="Your payment history will appear here." />
       )}
-    </section>
+    </Card>
   );
 }
