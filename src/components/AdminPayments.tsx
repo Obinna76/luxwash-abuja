@@ -60,7 +60,7 @@ export function AdminPayments() {
   const confirmedTotal = payments.filter((p) => p.status === "confirmed").reduce((n, p) => n + p.amount, 0);
 
   return (
-    <section className="grid gap-8 lg:grid-cols-5">
+    <section className="grid grid-cols-1 gap-8 lg:grid-cols-5">
       <div className="space-y-6 lg:col-span-3">
         <div>
           <h2 className="text-base font-bold text-brand-900">Waiting for confirmation · {pending.length}</h2>

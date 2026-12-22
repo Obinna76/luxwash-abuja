@@ -134,7 +134,7 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
   }
 
   return (
-    <section className="grid gap-6 lg:grid-cols-5">
+    <section className="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <div className="space-y-5 lg:col-span-3">
         <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-6 shadow-card">
           <h2 className="text-base font-bold text-brand-900">1. Customer</h2>

@@ -104,7 +104,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
     );
 
   return (
-    <section className="grid gap-8 lg:grid-cols-2">
+    <section className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <div>
         <h2 className="text-base font-bold text-brand-900">Pickups to collect</h2>
         {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}

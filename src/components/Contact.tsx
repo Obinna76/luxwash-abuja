@@ -9,7 +9,7 @@ export function Contact() {
   ];
   return (
     <section id="contact" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:pb-24">
-      <div className="grid gap-5 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <div className="rounded-[2rem] bg-brand-900 p-6 text-white shadow-lift sm:p-8 lg:col-span-3">
           <h2 className="text-2xl font-extrabold sm:text-3xl">Ready for fresh laundry?</h2>
           <p className="mt-2 max-w-md text-white/70">

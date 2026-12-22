@@ -86,7 +86,7 @@ export function AdminOverview({ isAdmin, go }: { isAdmin: boolean; go: (t: Overv
         <StatTile icon={Users} label="Monthly plan value" value={naira(mrr)} hint="Active subscriptions" />
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">
         <Card className="lg:col-span-3">
           <CardHeader icon={CheckCircle2} title="Needs attention" subtitle="Your to-do list, updated live" />
           {loading ? null : tasks.length === 0 ? (

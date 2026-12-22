@@ -11,7 +11,7 @@ const sample = [
 export function TrackPreview() {
   return (
     <section id="track" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-20">
-      <div className="grid items-center gap-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
         <div>
           <p className="text-sm font-bold uppercase tracking-widest text-leaf-600">See your clothes</p>
           <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-brand-900 sm:text-4xl">
