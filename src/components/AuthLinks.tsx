@@ -4,28 +4,28 @@ import Link from "next/link";
 import { useAuth } from "./AuthProvider";
 import { homeFor } from "@/lib/roles";
 
+const primary =
+  "inline-flex items-center rounded-lg bg-brand-700 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 sm:px-4";
+
 export function AuthLinks() {
   const { user, profile } = useAuth();
 
   if (user && profile) {
     return (
-      <Link
-        href={homeFor(profile.role)}
-        className="rounded-full bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-800"
-      >
+      <Link href={homeFor(profile.role)} className={primary}>
         My account
       </Link>
     );
   }
   return (
     <>
-      <Link href="/login" className="rounded-full px-4 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-brand-50">
+      <Link
+        href="/login"
+        className="rounded-lg px-3 py-2 text-sm font-semibold text-brand-900/75 transition hover:bg-brand-50 hover:text-brand-900"
+      >
         Log in
       </Link>
-      <Link
-        href="/signup"
-        className="hidden items-center gap-2 rounded-full bg-brand-700 px-5 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-800 md:inline-flex"
-      >
+      <Link href="/signup" className={primary}>
         Sign up
       </Link>
     </>
