@@ -5,7 +5,7 @@ import { doc, updateDoc } from "firebase/firestore";
 import { MapPin, MessageCircle, Phone, Truck } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { getDb } from "@/lib/firebase";
-import { useCustomers, useOpenPickups, useRecentItems } from "@/lib/hooks";
+import { useCustomers, useOpenItems, useOpenPickups } from "@/lib/hooks";
 import { updateItemStatuses } from "@/lib/itemActions";
 import { fmtDate } from "@/lib/subscriptions";
 import { whatsappTo } from "@/lib/site";
@@ -15,7 +15,7 @@ const dayKey = (d: Date) => d.toLocaleDateString("en-CA");
 export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: string) => void }) {
   const { user, profile } = useAuth();
   const { data: pickups, loading: pLoading } = useOpenPickups();
-  const { data: items } = useRecentItems();
+  const { data: items } = useOpenItems();
   const { data: customers } = useCustomers();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");

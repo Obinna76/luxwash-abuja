@@ -26,7 +26,7 @@ The number goes down as you deal with each item.
 |------|-------|
 | See who wants pickup today | **Pickups & deliveries** (Overdue / Today / Upcoming) |
 | Log collected clothes | **Intake**: search customer > add types and quantities > **Log items & generate tags** |
-| Move clothes through the stages | **Items**: tick items > choose status > **Update status** (you can update many at once) |
+| Move clothes through the stages | **Items**: tap an item's status to change it, or **Advance bag** for a whole pickup. Tick several items to use the bar at the bottom. |
 | Deliver | **Pickups & deliveries > Deliveries**: **Out for delivery**, then **Mark delivered** |
 | Message a customer | **WhatsApp** buttons open a chat with the message ready |
 
@@ -35,6 +35,15 @@ Tips:
 - If Intake says "no active plan", confirm their payment first (Payments tab).
 - "Link to pickup request" in Intake closes the customer's request automatically.
 - Emails go out when items are **received, ready, out for delivery and delivered**. Washing and drying updates send no email.
+
+## Updating clothes (Items tab)
+
+- The row of stages at the top shows how many items are at each stage. Tap one to see only those items.
+- **By bag** groups items by pickup, so a customer's whole bag moves together. **List** shows every item.
+- **Scan or type a tag** (for example `123` or `LW-000123`) and press Enter to find and select that item.
+- Tap an item's coloured status to change it. The next stage is listed first.
+- Moving an item back to an earlier stage asks you to confirm first.
+- After every change you can press **Undo** for a few seconds. Customer emails go out only after that, so an undone change sends no email.
 
 ## Plans and customers (Admin)
 

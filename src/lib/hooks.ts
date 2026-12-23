@@ -179,3 +179,11 @@ export function useAvatar(uid: string | undefined) {
   }, [uid]);
   return uid ? image : null;
 }
+
+/** Every item that has not been delivered yet, however old. */
+export function useOpenItems() {
+  return useQuery<Item>(
+    () => query(collection(getDb(), "items"), where("current_status", "in", ["received", "washing", "drying", "ready", "out_for_delivery"]), limit(3000)),
+    [],
+  );
+}
