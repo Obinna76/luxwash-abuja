@@ -37,7 +37,7 @@ Customers see each item and where it is in that timeline. No photos.
 | Standard (most popular) | ₦45,000 | 20–40 |
 | Premium | ₦100,000 | 40–100 |
 
-Business details on the site: Durumi New Site, after God's International Church, Abuja. WhatsApp/Call 0701 407 3457. Email luxwashcode@gmail.com. Bank: Lux-Wash Abuja – Enterprise, account 6808359860, Moniepoint MFB.
+Business details on the site: Durumi New Site, after God's International Church, Abuja. WhatsApp/Call 0701 407 3457. Email luxwashcode@gmail.com. Bank: Lux-wash Abuja - Enterprise, account 6808359660, Moniepoint MFB.
 
 ---
 

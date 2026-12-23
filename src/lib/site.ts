@@ -7,8 +7,8 @@ export const business = {
   email: "luxwashcode@gmail.com",
   address: "Durumi New Site, after God's International Church, Abuja",
   bank: {
-    accountName: "Lux-Wash Abuja – Enterprise",
-    accountNumber: "6808359860",
+    accountName: "Lux-wash Abuja - Enterprise",
+    accountNumber: "6808359660",
     bankName: "Moniepoint MFB",
   },
 };
