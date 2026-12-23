@@ -6,7 +6,7 @@ import { ArrowRight, CalendarClock, Clock, Gauge, Info, PackageCheck, Shirt, Spa
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
-import { MyClothes } from "@/components/MyClothes";
+import { ClothesPreview } from "@/components/ClothesPreview";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
@@ -110,7 +110,7 @@ function Content() {
         cta: "Pay now",
       };
     else if (ready > 0)
-      next = { tone: "green", icon: PackageCheck, title: `${ready} item${ready > 1 ? "s" : ""} ready for delivery`, text: "Your clean laundry is on its way back to you.", href: "#clothes", cta: "View items" };
+      next = { tone: "green", icon: PackageCheck, title: `${ready} item${ready > 1 ? "s" : ""} ready for delivery`, text: "Your clean laundry is on its way back to you.", href: "/clothes", cta: "View items" };
     else if (isActive && !openPickup)
       next = { tone: "brand", icon: CalendarClock, title: "Book your next pickup", text: "Choose a date and we'll collect from your door.", href: "#pickups", cta: "Schedule pickup" };
   }
@@ -202,7 +202,7 @@ function Content() {
                 onChange={!showPicker && !waiting ? () => setChoosing(true) : undefined}
               />
             )}
-            {uid && <MyClothes uid={uid} />}
+            {uid && <ClothesPreview uid={uid} />}
           </div>
 
           <div className="min-w-0 space-y-6">

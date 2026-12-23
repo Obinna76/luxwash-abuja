@@ -47,7 +47,7 @@ function Timeline({ itemId }: { itemId: string }) {
   );
 }
 
-function ItemRow({ item }: { item: Item }) {
+export function ItemRow({ item }: { item: Item }) {
   const [open, setOpen] = useState(false);
   const step = stepOf(item.current_status);
   return (
@@ -134,7 +134,7 @@ export function MyClothes({ uid }: { uid: string }) {
       <CardHeader icon={Shirt} title="My clothes" subtitle="Track every tagged item in real time" />
 
       <div className="flex flex-col gap-3 border-b border-brand-900/[0.06] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <div className="-mx-1 flex gap-1 overflow-x-auto" role="tablist">
+        <div className="flex flex-wrap gap-1" role="tablist">
           {tabs.map((t) => (
             <button
               key={t.key}
