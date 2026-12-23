@@ -145,6 +145,39 @@ service cloud.firestore {
       }
     }
 
+    // Support chat: one thread per customer at support/{customerId}.
+    match /support/{cid} {
+      allow read: if signedIn() && (cid == request.auth.uid || isStaff());
+      allow create: if signedIn()
+        && cid == request.auth.uid
+        && request.resource.data.customer_id == request.auth.uid
+        && request.resource.data.needs_reply == true
+        && request.resource.data.keys().hasOnly(['customer_id', 'customer_name', 'needs_reply', 'last_text', 'updated_at']);
+      allow update: if signedIn() && (
+        (cid == request.auth.uid
+          && request.resource.data.needs_reply == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['needs_reply', 'customer_name', 'last_text', 'updated_at']))
+        || (isStaff()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['needs_reply', 'updated_at']))
+      );
+      allow delete: if false;
+
+      match /messages/{mid} {
+        allow read: if signedIn() && (cid == request.auth.uid || isStaff());
+        allow create: if signedIn()
+          && request.resource.data.by_uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['text', 'by_uid', 'by_name', 'by_role', 'at'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && (
+            (cid == request.auth.uid && request.resource.data.by_role == 'customer')
+            || (isStaff() && request.resource.data.by_role in ['admin', 'accountant'])
+          );
+        allow update, delete: if false;
+      }
+    }
+
     // Every other collection is denied until its section is built.
   }
 }

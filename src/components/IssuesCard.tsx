@@ -36,19 +36,27 @@ function IssueRow({ issue, defaultOpen }: { issue: Issue; defaultOpen: boolean }
 }
 
 /** Problems the team has reported about the customer's clothes, with photos and a reply box. */
-export function IssuesCard({ uid }: { uid: string }) {
+export function IssuesCard({ uid, showEmpty = false }: { uid: string; showEmpty?: boolean }) {
   const { data: issues, loading } = useCustomerIssues(uid);
-  if (!loading && issues.length === 0) return null;
-  const hasOpen = issues.some((i) => i.status === "open");
+  if (!loading && issues.length === 0 && !showEmpty) return null;
+  const openCount = issues.filter((i) => i.status === "open").length;
+  const hasOpen = openCount > 0;
   return (
     <Card id="reports">
       <CardHeader
         icon={AlertTriangle}
         title="Reports about your clothes"
         subtitle={hasOpen ? "We found a problem. Tell us what you think." : "Problems we have reported"}
+        action={
+          hasOpen ? (
+            <span className="inline-flex min-w-[1.5rem] items-center justify-center rounded-full bg-red-500 px-2 text-xs font-bold leading-6 text-white">{openCount}</span>
+          ) : undefined
+        }
       />
       {loading ? (
         <p className="px-5 py-4 text-sm text-brand-900/55 sm:px-6">Loading…</p>
+      ) : issues.length === 0 ? (
+        <p className="px-5 py-6 text-sm text-brand-900/55 sm:px-6">No reports. We will let you know here if anything needs your attention.</p>
       ) : (
         <ul className="divide-y divide-brand-900/[0.06]">
           {issues.map((i, n) => (

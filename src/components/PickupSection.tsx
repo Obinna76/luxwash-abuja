@@ -21,11 +21,14 @@ export function PickupSection({
   uid,
   profile,
   subscriptionId,
+  showHistory = true,
 }: {
   uid: string;
   profile: Profile;
   /** Pickups can only be booked on an active plan. */
   subscriptionId: string | null;
+  /** The pickups page shows its own full history, so it hides this short one. */
+  showHistory?: boolean;
 }) {
   const { data: pickups } = useMyPickups(uid);
   const [date, setDate] = useState("");
@@ -141,7 +144,7 @@ export function PickupSection({
         )}
       </div>
 
-      {past.length > 0 && (
+      {showHistory && past.length > 0 && (
         <div className="border-t border-brand-900/[0.06]">
           <p className="px-5 pt-4 text-xs font-semibold uppercase tracking-wider text-brand-900/45 sm:px-6">History</p>
           <ul className="divide-y divide-brand-900/[0.06]">

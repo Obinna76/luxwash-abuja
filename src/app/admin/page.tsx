@@ -8,6 +8,7 @@ import {
   CreditCard,
   LayoutDashboard,
   Menu,
+  MessageSquare,
   Layers,
   PackagePlus,
   Repeat,
@@ -18,12 +19,13 @@ import {
   X,
 } from "lucide-react";
 import { AdminUsers } from "@/components/AdminUsers";
-import { useAllIssues, useAllSubscriptions, useDeliveryItems, useOpenPickups, usePendingPayments } from "@/lib/hooks";
+import { useAllIssues, useAllSubscriptions, useDeliveryItems, useOpenPickups, usePendingPayments, useSupportThreads } from "@/lib/hooks";
 import { renewalDue } from "@/lib/subscriptions";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
 import { AdminIssues } from "@/components/AdminIssues";
+import { AdminSupport } from "@/components/AdminSupport";
 import { AdminOverview } from "@/components/AdminOverview";
 import { AdminSubscriptions } from "@/components/AdminSubscriptions";
 import { AdminPlans } from "@/components/AdminPlans";
@@ -33,13 +35,14 @@ import { AdminReports } from "@/components/AdminReports";
 import { AdminPayments } from "@/components/AdminPayments";
 import { AdminLogistics } from "@/components/AdminLogistics";
 
-type Tab = "overview" | "problems" | "reports" | "payments" | "intake" | "logistics" | "items" | "subscriptions" | "plans" | "users";
+type Tab = "overview" | "problems" | "support" | "reports" | "payments" | "intake" | "logistics" | "items" | "subscriptions" | "plans" | "users";
 
 const META: Record<Tab, { label: string; icon: LucideIcon; title: string; description: string }> = {
   overview: { label: "Overview", icon: LayoutDashboard, title: "Overview", description: "What needs your attention today." },
   intake: { label: "Log items", icon: PackagePlus, title: "Log collected items", description: "Record clothes collected from a customer and generate tags." },
   logistics: { label: "Pickups & deliveries", icon: Truck, title: "Pickups & deliveries", description: "Collections to make and clean laundry to return." },
   problems: { label: "Problem reports", icon: TriangleAlert, title: "Problem reports", description: "Raise a problem with a customer's clothes, attach photos, and follow the conversation." },
+  support: { label: "Support chat", icon: MessageSquare, title: "Support chat", description: "Customer messages. Threads waiting for a reply are shown first." },
   items: { label: "Items", icon: Shirt, title: "Items", description: "Track and update the status of every tagged item." },
   payments: { label: "Payments", icon: CreditCard, title: "Payments", description: "Confirm transfers and record payments." },
   reports: { label: "Reports", icon: BarChart3, title: "Reports", description: "Revenue, activity and customers at a glance." },
@@ -50,7 +53,7 @@ const META: Record<Tab, { label: string; icon: LucideIcon; title: string; descri
 
 const GROUPS: { title: string; tabs: Tab[] }[] = [
   { title: "", tabs: ["overview"] },
-  { title: "Operations", tabs: ["intake", "logistics", "items", "problems"] },
+  { title: "Operations", tabs: ["intake", "logistics", "items", "problems", "support"] },
   { title: "Finance", tabs: ["payments", "reports"] },
   { title: "Management", tabs: ["subscriptions", "plans", "users"] },
 ];
@@ -74,7 +77,7 @@ function Content() {
   const { profile } = useAuth();
   const isAdmin = profile?.role === "admin";
   const allowed: Tab[] = isAdmin
-    ? ["overview", "intake", "logistics", "items", "problems", "payments", "reports", "subscriptions", "plans", "users"]
+    ? ["overview", "intake", "logistics", "items", "problems", "support", "payments", "reports", "subscriptions", "plans", "users"]
     : ["overview", "payments", "reports", "subscriptions"];
   const [tab, setTab] = useState<Tab>("overview");
   const [intakeFor, setIntakeFor] = useState("");
@@ -98,9 +101,11 @@ function Content() {
   const { data: openPickups } = useOpenPickups();
   const { data: deliveries } = useDeliveryItems();
   const { data: issues } = useAllIssues();
+  const { data: supportThreads } = useSupportThreads();
   const counts: Partial<Record<Tab, number>> = {
     payments: pendingPayments.length,
     problems: issues.filter((i) => i.status === "open").length,
+    support: supportThreads.filter((t) => t.needs_reply).length,
     subscriptions: subs.filter((s) => s.status === "pending" || renewalDue(s)).length,
     logistics: isAdmin ? openPickups.length + new Set(deliveries.map((d) => d.customer_id)).size : 0,
   };
@@ -242,6 +247,7 @@ function Content() {
           )}
           {tab === "items" && isAdmin && <AdminItems />}
           {tab === "problems" && isAdmin && <AdminIssues />}
+          {tab === "support" && isAdmin && <AdminSupport />}
           {tab === "payments" && <AdminPayments />}
           {tab === "reports" && profile && <AdminReports role={profile.role as "admin" | "accountant"} />}
           {tab === "subscriptions" && <AdminSubscriptions canEdit={isAdmin} />}

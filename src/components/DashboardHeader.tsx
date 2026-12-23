@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, MessageCircle } from "lucide-react";
+import { ChevronRight, MessageCircle, MessageSquare } from "lucide-react";
 import { Logo } from "./Logo";
 import { Avatar } from "./Avatar";
 import { useAuth } from "./AuthProvider";
 import { whatsappLink } from "@/lib/site";
+import { useCustomerIssues } from "@/lib/hooks";
 
 export { initials } from "./Avatar";
 
 export function DashboardHeader({ wide = false }: { wide?: boolean }) {
   const { user, profile } = useAuth();
+  const { data: issues } = useCustomerIssues(profile?.role === "customer" ? user?.uid : undefined);
+  const openReports = issues.filter((i) => i.status === "open").length;
 
   return (
     <header className="sticky top-0 z-30 border-b border-brand-900/[0.06] bg-white/90 backdrop-blur">
@@ -20,6 +23,20 @@ export function DashboardHeader({ wide = false }: { wide?: boolean }) {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          {profile?.role === "customer" && (
+            <Link
+              href="/reports"
+              aria-label={openReports > 0 ? `Reports about your clothes, ${openReports} need your reply` : "Reports about your clothes"}
+              className="relative grid h-10 w-10 place-items-center rounded-xl text-brand-900/70 transition hover:bg-brand-50 hover:text-brand-900"
+            >
+              <MessageSquare size={20} />
+              {openReports > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-5 text-white ring-2 ring-white">
+                  {openReports}
+                </span>
+              )}
+            </Link>
+          )}
           {profile?.role === "customer" && (
             <a
               href={whatsappLink(`Hello Lux-Wash, this is ${profile.name}. I need help with my account.`)}

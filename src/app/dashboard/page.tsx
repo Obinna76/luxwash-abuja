@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, CalendarClock, Clock, Gauge, Info, PackageCheck, Shirt, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarClock, Clock, Gauge, Info, PackageCheck, Shirt, Sparkles, X } from "lucide-react";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
 import { ClothesPreview } from "@/components/ClothesPreview";
-import { IssuesCard } from "@/components/IssuesCard";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
@@ -22,16 +22,23 @@ function greeting(d = new Date()) {
   return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
 }
 
-function Stat({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: string; hint?: string }) {
+function Stat({ icon: Icon, label, value, hint, href }: { icon: LucideIcon; label: string; value: string; hint?: string; href: string }) {
   return (
-    <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5">
+    <Link
+      href={href}
+      aria-label={`${label}: ${value}. Open ${label.toLowerCase()}`}
+      className="group relative block rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-[0_14px_30px_-14px_rgb(11_27_63/0.25)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20 active:translate-y-0 sm:p-5"
+    >
       <div className="flex items-center justify-between">
         <p className="text-xs font-medium text-brand-900/55 sm:text-sm">{label}</p>
-        <Icon size={16} className="text-green-500" />
+        <span className="relative grid h-6 w-6 place-items-center">
+          <Icon size={16} className="text-green-500 transition duration-200 group-hover:scale-75 group-hover:opacity-0" />
+          <ArrowUpRight size={16} className="absolute text-brand-700 opacity-0 transition duration-200 group-hover:opacity-100" />
+        </span>
       </div>
       <p className="mt-2 truncate text-xl font-extrabold tracking-tight text-brand-900 sm:text-2xl">{value}</p>
       {hint && <p className="mt-0.5 truncate text-xs text-brand-900/50">{hint}</p>}
-    </div>
+    </Link>
   );
 }
 
@@ -175,19 +182,21 @@ function Content() {
         ) : (
           current && (
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-              <Stat icon={Sparkles} label="Plan" value={current.plan_name} hint={statusLabel[current.status]} />
+              <Stat href="/plan" icon={Sparkles} label="Plan" value={current.plan_name} hint={statusLabel[current.status]} />
               <Stat
+                href="/usage"
                 icon={Gauge}
                 label="Items this week"
                 value={isActive ? `${itemsUsed(current)} / ${current.max_items}` : "—"}
                 hint={isActive ? "Resets every 7 days" : "Starts when active"}
               />
-              <Stat icon={Shirt} label="In progress" value={String(inProgress)} hint={ready ? `${ready} ready` : "Being cleaned"} />
+              <Stat href="/progress" icon={Shirt} label="In progress" value={String(inProgress)} hint={ready ? `${ready} ready` : "Being cleaned"} />
               <Stat
+                href="/pickups"
                 icon={CalendarClock}
                 label="Next pickup"
                 value={openPickup ? fmtDate(openPickup.requested_date) : "None"}
-                hint={openPickup ? "Requested" : isActive ? "Schedule one below" : "—"}
+                hint={openPickup ? "Requested" : isActive ? "Tap to schedule" : "—"}
               />
             </div>
           )
@@ -203,7 +212,6 @@ function Content() {
                 onChange={!showPicker && !waiting ? () => setChoosing(true) : undefined}
               />
             )}
-            {uid && <IssuesCard uid={uid} />}
             {uid && <ClothesPreview uid={uid} />}
           </div>
 

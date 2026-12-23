@@ -1,0 +1,204 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowLeftRight, CalendarDays, CheckCircle2, Clock, History, Info, Receipt, Sparkles, Truck, X } from "lucide-react";
+import { CustomerPage, Fact, HeroPanel } from "@/components/CustomerPage";
+import { PaymentSection } from "@/components/PaymentSection";
+import { PlanPicker } from "@/components/PlanPicker";
+import { useAuth } from "@/components/AuthProvider";
+import { Badge, Card, CardHeader, EmptyState, Skeleton, primaryBtn, secondaryBtn, type BadgeTone } from "@/components/dashboard/ui";
+import { paymentStatusLabel, type PaymentStatus } from "@/lib/payments";
+import { naira } from "@/lib/site";
+import { fmtDate, periodProgress, renewalDue, statusLabel, type SubStatus } from "@/lib/subscriptions";
+import { useMyPlan } from "@/lib/useMyPlan";
+
+const subTone: Record<SubStatus, BadgeTone> = { active: "green", pending: "amber", paused: "gray", ended: "gray" };
+const payTone: Record<PaymentStatus, BadgeTone> = { confirmed: "green", pending: "amber", rejected: "red" };
+
+const PERKS = [
+  { icon: Truck, text: "Free pickup and delivery" },
+  { icon: Sparkles, text: "Washed, dried and ironed" },
+  { icon: CheckCircle2, text: "Every item tagged and tracked" },
+];
+
+function Content() {
+  const { user } = useAuth();
+  const { subs, current, waiting, payable, payments, loading } = useMyPlan(user?.uid);
+  const [choosing, setChoosing] = useState(false);
+
+  if (loading) {
+    return (
+      <>
+        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-40 rounded-2xl" />
+      </>
+    );
+  }
+
+  if (!current) {
+    return (
+      <Card>
+        <CardHeader icon={Sparkles} title="Choose your plan" subtitle="Monthly billing. Free pickup and delivery on every plan." />
+        <div className="p-5 sm:p-6">
+          <PlanPicker />
+        </div>
+      </Card>
+    );
+  }
+
+  const period = periodProgress(current);
+  const renew = renewalDue(current);
+  const history = subs.filter((s) => s.id !== current.id);
+
+  return (
+    <>
+      <HeroPanel>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-white/60">Current plan</p>
+            <h2 className="mt-1 text-4xl font-extrabold tracking-tight sm:text-5xl">{current.plan_name}</h2>
+            <p className="mt-2 text-white/75">
+              <span className="text-xl font-bold text-white">{naira(current.price)}</span> / month
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-white/20 backdrop-blur">
+            <span className={`h-1.5 w-1.5 rounded-full ${current.status === "active" ? "bg-leaf-400" : "bg-amber-300"}`} />
+            {statusLabel[current.status]}
+          </span>
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          <span className="rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-white/15">
+            {current.min_items}–{current.max_items} items a week
+          </span>
+          {PERKS.map((p) => (
+            <span key={p.text} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-white/15">
+              <p.icon size={13} /> {p.text}
+            </span>
+          ))}
+        </div>
+
+        {period && current.status !== "pending" && (
+          <div className="mt-7">
+            <div className="flex items-baseline justify-between text-sm">
+              <span className="text-white/70">Billing period</span>
+              <span className="font-semibold">
+                {period.daysLeft} day{period.daysLeft === 1 ? "" : "s"} left
+              </span>
+            </div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={period.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Billing period used">
+              <div className={`h-full rounded-full ${renew ? "bg-amber-300" : "bg-leaf-400"}`} style={{ width: `${period.pct}%` }} />
+            </div>
+            <div className="mt-2 flex justify-between text-xs text-white/55">
+              <span>Started {fmtDate(current.start_date)}</span>
+              <span>Renews {fmtDate(current.end_date)}</span>
+            </div>
+          </div>
+        )}
+      </HeroPanel>
+
+      {waiting && (
+        <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-white p-4 text-sm shadow-card sm:p-5">
+          <Info size={18} className="mt-0.5 shrink-0 text-brand-700" />
+          <p className="text-brand-900/70">
+            <span className="font-semibold text-brand-900">Plan change requested: {waiting.plan_name}.</span> It replaces your current
+            plan once payment is confirmed.
+          </p>
+        </div>
+      )}
+
+      {payable && <PaymentSection uid={user!.uid} payable={payable} />}
+
+      <Card>
+        <CardHeader
+          icon={ArrowLeftRight}
+          title="Change plan"
+          subtitle={waiting ? "A change is already waiting for payment" : "Move up or down at any time"}
+          action={
+            !waiting &&
+            (choosing ? (
+              <button onClick={() => setChoosing(false)} className={secondaryBtn} aria-label="Close plan chooser">
+                <X size={16} /> <span className="hidden sm:inline">Cancel</span>
+              </button>
+            ) : (
+              <button onClick={() => setChoosing(true)} className={primaryBtn}>
+                Compare plans
+              </button>
+            ))
+          }
+        />
+        {choosing && !waiting ? (
+          <div className="p-5 sm:p-6">
+            <PlanPicker onDone={() => setChoosing(false)} currentPlanId={current.plan_id} />
+          </div>
+        ) : (
+          <dl className="grid grid-cols-2 gap-px bg-brand-900/[0.06] sm:grid-cols-4">
+            <Fact label="Monthly price" value={naira(current.price)} />
+            <Fact label="Weekly allowance" value={`${current.max_items} items`} />
+            <Fact label="Started" value={fmtDate(current.start_date)} />
+            <Fact label="Renews" value={fmtDate(current.end_date)} tone={renew ? "amber" : undefined} />
+          </dl>
+        )}
+      </Card>
+
+      <Card>
+        <CardHeader icon={Receipt} title="Payments" subtitle="Every transfer you've told us about" />
+        {payments.length === 0 ? (
+          <EmptyState icon={Receipt} title="No payments yet" text="Payments you make for your plan will show up here." />
+        ) : (
+          <ul className="divide-y divide-brand-900/[0.06]">
+            {payments.map((p) => (
+              <li key={p.id} className="flex items-center gap-3 px-5 py-4 sm:px-6">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
+                  <Receipt size={17} />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-brand-900">
+                    {naira(p.amount)} · {p.plan_name}
+                    <span className="font-normal text-brand-900/50"> · {p.kind === "renewal" ? "Renewal" : "New plan"}</span>
+                  </p>
+                  <p className="truncate text-xs text-brand-900/55">
+                    {fmtDate(p.paid_at ?? p.created_at)}
+                    {p.reference && <> · Ref <span className="font-mono">{p.reference}</span></>}
+                    {p.status === "rejected" && p.reject_reason && <> · {p.reject_reason}</>}
+                  </p>
+                </div>
+                <Badge tone={payTone[p.status]}>{paymentStatusLabel[p.status]}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+
+      {history.length > 0 && (
+        <Card>
+          <CardHeader icon={History} title="Plan history" subtitle="Plans you've had with us" />
+          <ul className="divide-y divide-brand-900/[0.06]">
+            {history.map((s) => (
+              <li key={s.id} className="flex items-center gap-3 px-5 py-4 sm:px-6">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500">
+                  {s.status === "pending" ? <Clock size={17} /> : <CalendarDays size={17} />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-brand-900">{s.plan_name}</p>
+                  <p className="truncate text-xs text-brand-900/55">
+                    {naira(s.price)} / month · {s.start_date ? `${fmtDate(s.start_date)} – ${fmtDate(s.end_date)}` : `Requested ${fmtDate(s.created_at)}`}
+                  </p>
+                </div>
+                <Badge tone={subTone[s.status]}>{statusLabel[s.status]}</Badge>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </>
+  );
+}
+
+export default function PlanPage() {
+  return (
+    <CustomerPage title="My plan">
+      <Content />
+    </CustomerPage>
+  );
+}

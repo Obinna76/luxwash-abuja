@@ -6,6 +6,7 @@ import { getDb, isFirebaseConfigured } from "./firebase";
 import type { Item, ItemStatus } from "./items";
 import type { Payment } from "./payments";
 import type { Issue, IssueMessage } from "./issues";
+import type { SupportThread } from "./support";
 import type { Profile } from "./roles";
 import type { PlanDoc, Subscription } from "./subscriptions";
 
@@ -209,6 +210,21 @@ export function useIssueMessages(issueId: string | null) {
     () => (issueId ? query(collection(getDb(), "issues", issueId, "messages"), orderBy("at", "asc")) : null),
     [issueId],
   );
+}
+
+/** Messages in one customer's support chat. */
+export function useSupportMessages(customerId: string | undefined) {
+  return useQuery<IssueMessage>(
+    () => (customerId ? query(collection(getDb(), "support", customerId, "messages"), orderBy("at", "asc")) : null),
+    [customerId],
+  );
+}
+
+/** Every support thread, most recently active first (staff). */
+export function useSupportThreads() {
+  const r = useQuery<SupportThread>(() => collection(getDb(), "support"), []);
+  const sorted = [...r.data].sort((a, b) => (b.updated_at?.toMillis() ?? 0) - (a.updated_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
 }
 
 /** Items belonging to one customer (for choosing the item in a report). */
