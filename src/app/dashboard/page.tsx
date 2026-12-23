@@ -7,6 +7,7 @@ import { DashboardHeader } from "@/components/DashboardHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
 import { ClothesPreview } from "@/components/ClothesPreview";
+import { IssuesCard } from "@/components/IssuesCard";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
@@ -202,6 +203,7 @@ function Content() {
                 onChange={!showPicker && !waiting ? () => setChoosing(true) : undefined}
               />
             )}
+            {uid && <IssuesCard uid={uid} />}
             {uid && <ClothesPreview uid={uid} />}
           </div>
 

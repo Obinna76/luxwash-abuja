@@ -105,13 +105,44 @@ service cloud.firestore {
     // so staff user lists stay light. Only the owner can change their photo.
     match /avatars/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      // Profile photos are Cloudinary links, and only into the signed-in user's own folder.
       allow create, update: if signedIn()
         && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['image', 'updated_at'])
         && request.resource.data.image is string
-        && request.resource.data.image.matches('^data:image/jpeg;base64,.*')
-        && request.resource.data.image.size() < 200000;
+        && request.resource.data.image.matches('^https://res\\.cloudinary\\.com/.*')
+        && request.resource.data.image.matches('.*/luxwash/avatars/' + uid + '/.*');
       allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Problem reports on a customer's item. Only staff raise them; the customer can read
+    // them and reply while they are open. Only staff can mark them resolved.
+    match /issues/{issueId} {
+      allow read: if signedIn() && (resource.data.customer_id == request.auth.uid || isStaff());
+      allow create: if isAdmin()
+        && request.resource.data.status == 'open'
+        && request.resource.data.keys().hasOnly(['customer_id', 'customer_name', 'item_id', 'tag_code', 'item_type', 'category', 'description', 'photos', 'status', 'created_by_name', 'created_at', 'updated_at'])
+        && request.resource.data.photos.size() <= 3;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at']);
+      allow delete: if false;
+
+      match /messages/{mid} {
+        allow read: if signedIn() && (isStaff() || get(/databases/$(database)/documents/issues/$(issueId)).data.customer_id == request.auth.uid);
+        allow create: if signedIn()
+          && request.resource.data.by_uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['text', 'by_uid', 'by_name', 'by_role', 'at'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && (
+            (isStaff() && request.resource.data.by_role in ['admin', 'accountant'])
+            || (request.resource.data.by_role == 'customer'
+                && get(/databases/$(database)/documents/issues/$(issueId)).data.customer_id == request.auth.uid
+                && get(/databases/$(database)/documents/issues/$(issueId)).data.status == 'open')
+          );
+        allow update, delete: if false;
+      }
     }
 
     // Every other collection is denied until its section is built.

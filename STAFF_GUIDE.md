@@ -45,6 +45,17 @@ Tips:
 - Moving an item back to an earlier stage asks you to confirm first.
 - After every change you can press **Undo** for a few seconds. Customer emails go out only after that, so an undone change sends no email.
 
+## Problem reports (Admin)
+
+If something is wrong with a customer's clothes (a stain that did not come out, a tear, shrinkage, a missing item), raise a report so the customer can see it:
+
+1. Open **Problem reports** and click **New report**.
+2. Choose the customer, then the item.
+3. Pick the problem, add up to three photos, and write what you found.
+4. Click **Send report to customer**.
+
+The customer sees the report with your photos and can reply. Open reports stay open until you mark them **Mark resolved**. You can reopen them. Use the conversation to answer the customer's replies.
+
 ## Plans and customers (Admin)
 
 - **Plans tab:** change price or item limits, or switch a plan off. Price changes affect new subscriptions only.

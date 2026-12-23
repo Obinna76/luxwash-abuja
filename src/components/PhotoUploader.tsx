@@ -5,27 +5,11 @@ import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { Camera, Loader2, Trash2, Upload } from "lucide-react";
 import { getDb } from "@/lib/firebase";
 import { useAvatar } from "@/lib/hooks";
+import { uploadImage, transformed, ACCEPTED_IMAGE_TYPES } from "@/lib/cloudinary";
 import { Avatar } from "./Avatar";
 import { secondaryBtn } from "./dashboard/ui";
 
-const MAX_INPUT_BYTES = 10 * 1024 * 1024;
-const OUTPUT_PX = 256;
-
-/** Centre-crops an image file to a square and returns a compressed JPEG data URL. */
-async function toAvatarDataUrl(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
-  const side = Math.min(bitmap.width, bitmap.height);
-  const sx = (bitmap.width - side) / 2;
-  const sy = (bitmap.height - side) / 2;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = OUTPUT_PX;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Your browser could not process this image.");
-  ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(bitmap, sx, sy, side, side, 0, 0, OUTPUT_PX, OUTPUT_PX);
-  bitmap.close();
-  return canvas.toDataURL("image/jpeg", 0.85);
-}
+const AVATAR_TRANSFORM = "c_fill,g_auto,w_512,h_512,f_auto,q_auto";
 
 export function PhotoUploader({ uid, name }: { uid: string; name: string }) {
   const current = useAvatar(uid);
@@ -38,18 +22,16 @@ export function PhotoUploader({ uid, name }: { uid: string; name: string }) {
     e.target.value = "";
     if (!file) return;
     setMsg(null);
-    if (!file.type.startsWith("image/")) return setMsg({ ok: false, text: "Please choose an image file (JPG, PNG or WebP)." });
-    if (file.size > MAX_INPUT_BYTES) return setMsg({ ok: false, text: "That image is larger than 10 MB. Please choose a smaller one." });
     setBusy("upload");
     try {
-      const image = await toAvatarDataUrl(file);
-      await setDoc(doc(getDb(), "avatars", uid), { image, updated_at: serverTimestamp() });
+      const url = await uploadImage(file, "avatar");
+      await setDoc(doc(getDb(), "avatars", uid), { image: transformed(url, AVATAR_TRANSFORM), updated_at: serverTimestamp() });
       setMsg({ ok: true, text: "Profile photo updated." });
     } catch (err) {
       const code = (err as { code?: string }).code;
       setMsg({
         ok: false,
-        text: code === "permission-denied" ? "Photo uploads are not enabled yet. Please contact support." : "Could not upload this photo. Please try another image.",
+        text: code === "permission-denied" ? "Photo uploads are not enabled yet. Please contact support." : (err as Error).message || "Could not upload this photo. Please try another image.",
       });
     }
     setBusy("");
@@ -111,7 +93,7 @@ export function PhotoUploader({ uid, name }: { uid: string; name: string }) {
         )}
       </div>
 
-      <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFile} />
+      <input ref={input} type="file" accept={ACCEPTED_IMAGE_TYPES} className="hidden" onChange={onFile} />
     </div>
   );
 }

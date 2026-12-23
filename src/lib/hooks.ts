@@ -5,6 +5,7 @@ import { collection, doc, limit, onSnapshot, orderBy, query, Timestamp, where, t
 import { getDb, isFirebaseConfigured } from "./firebase";
 import type { Item, ItemStatus } from "./items";
 import type { Payment } from "./payments";
+import type { Issue, IssueMessage } from "./issues";
 import type { Profile } from "./roles";
 import type { PlanDoc, Subscription } from "./subscriptions";
 
@@ -186,4 +187,36 @@ export function useOpenItems() {
     () => query(collection(getDb(), "items"), where("current_status", "in", ["received", "washing", "drying", "ready", "out_for_delivery"]), limit(3000)),
     [],
   );
+}
+
+export function useCustomerIssues(uid: string | undefined) {
+  const r = useQuery<Issue>(
+    () => (uid ? query(collection(getDb(), "issues"), where("customer_id", "==", uid)) : null),
+    [uid],
+  );
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
+}
+
+export function useAllIssues() {
+  const r = useQuery<Issue>(() => collection(getDb(), "issues"), []);
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
+}
+
+export function useIssueMessages(issueId: string | null) {
+  return useQuery<IssueMessage>(
+    () => (issueId ? query(collection(getDb(), "issues", issueId, "messages"), orderBy("at", "asc")) : null),
+    [issueId],
+  );
+}
+
+/** Items belonging to one customer (for choosing the item in a report). */
+export function useItemsOf(customerId: string | undefined) {
+  const r = useQuery<Item>(
+    () => (customerId ? query(collection(getDb(), "items"), where("customer_id", "==", customerId)) : null),
+    [customerId],
+  );
+  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+  return { ...r, data: sorted };
 }
