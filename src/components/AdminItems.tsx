@@ -162,6 +162,15 @@ export function AdminItems() {
   const [confirm, setConfirm] = useState<Request | null>(null);
   const [toast, setToast] = useState<{ text: string; changes: ItemChange[] } | null>(null);
   const [flashId, setFlashId] = useState("");
+  const [openBags, setOpenBags] = useState<Set<string>>(new Set());
+
+  const toggleBag = (id: string) =>
+    setOpenBags((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
 
   // Pending customer email for the last change; sent when the undo window closes.
   const pendingNotify = useRef<{ timer: ReturnType<typeof setTimeout>; send: () => void } | null>(null);
@@ -443,7 +452,7 @@ export function AdminItems() {
               const canAdvance = b.list.some((i) => nextStatus(i.current_status));
               return (
                 <div key={b.id} className="overflow-hidden rounded-2xl border border-brand-900/[0.06] bg-white shadow-card">
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-brand-900/[0.06] bg-brand-50/50 px-4 py-3">
+                  <div className={`flex flex-wrap items-center gap-x-4 gap-y-2 bg-brand-50/50 px-4 py-3 ${openBags.has(b.id) ? "border-b border-brand-900/[0.06]" : ""}`}>
                     <input
                       type="checkbox"
                       aria-label={`Select all items for ${b.customer}`}
@@ -454,12 +463,20 @@ export function AdminItems() {
                       onChange={(e) => toggle(ids, e.target.checked)}
                       className="h-4 w-4 accent-brand-700"
                     />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold text-brand-900">{b.customer}</p>
-                      <p className="text-xs text-brand-900/55">
-                        Bag from {fmtDate(b.date)} · {plural(b.list.length, "item")} · {stages.map(([l, n]) => `${n} ${l}`).join(", ")}
-                      </p>
-                    </div>
+                    <button
+                      onClick={() => toggleBag(b.id)}
+                      aria-expanded={openBags.has(b.id)}
+                      aria-controls={`bag-${b.id}`}
+                      className="flex min-w-0 flex-1 items-center gap-2 rounded-lg text-left transition hover:opacity-80"
+                    >
+                      <ChevronDown size={18} className={`shrink-0 text-brand-900/50 transition ${openBags.has(b.id) ? "rotate-180" : ""}`} />
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-bold text-brand-900">{b.customer}</span>
+                        <span className="block truncate text-xs text-brand-900/55">
+                          Bag from {fmtDate(b.date)} · {plural(b.list.length, "item")} · {stages.map(([l, n]) => `${n} ${l}`).join(", ")}
+                        </span>
+                      </span>
+                    </button>
                     {canAdvance && (
                       <button
                         onClick={() => advance(b.list)}
@@ -467,15 +484,17 @@ export function AdminItems() {
                         title="Move every item in this bag to its next stage"
                         className={`${secondaryBtn} shrink-0 px-3 py-1.5 text-xs`}
                       >
-                        Advance bag <ArrowRight size={13} />
+                        Next stage <ArrowRight size={13} />
                       </button>
                     )}
                   </div>
-                  <ul className="divide-y divide-brand-900/[0.06]">
-                    {b.list.map((i) => (
-                      <ItemRow key={i.id} {...rowProps(i, false)} />
-                    ))}
-                  </ul>
+                  {openBags.has(b.id) && (
+                    <ul id={`bag-${b.id}`} className="divide-y divide-brand-900/[0.06]">
+                      {b.list.map((i) => (
+                        <ItemRow key={i.id} {...rowProps(i, false)} />
+                      ))}
+                    </ul>
+                  )}
                 </div>
               );
             })}
