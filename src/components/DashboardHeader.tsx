@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, MessageCircle, MessageSquare } from "lucide-react";
 import { Logo } from "./Logo";
+import { InstallButton } from "./InstallButton";
 import { Avatar } from "./Avatar";
 import { useAuth } from "./AuthProvider";
 import { whatsappLink } from "@/lib/site";
@@ -23,6 +24,7 @@ export function DashboardHeader({ wide = false }: { wide?: boolean }) {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <InstallButton />
           {profile?.role === "customer" && (
             <Link
               href="/reports"
