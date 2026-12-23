@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/components/AuthProvider";
+import { PwaRegister } from "@/components/PwaRegister";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -26,6 +27,13 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "/og-image.jpg", width: 1200, height: 675, alt: "Lux-Wash Abuja laundry subscription plans" }],
   },
+  applicationName: "Lux-Wash Abuja",
+  appleWebApp: {
+    capable: true,
+    title: "Lux-Wash",
+    statusBarStyle: "default",
+  },
+  formatDetection: { telephone: false },
   twitter: {
     card: "summary_large_image",
     title,
@@ -43,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${jakarta.variable} h-full`}>
       <body className="min-h-full flex flex-col">
         <AuthProvider>{children}</AuthProvider>
+        <PwaRegister />
       </body>
     </html>
   );
