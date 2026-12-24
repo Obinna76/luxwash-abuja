@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { doc, serverTimestamp, setDoc } from "firebase/firestore";
+import { doc, serverTimestamp, setDoc, updateDoc } from "firebase/firestore";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import { Gift, Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { AuthShell, ConfigNotice, Field, FormError, SubmitButton, authMessage } from "@/components/AuthShell";
+import { LocationButton } from "@/components/LocationButton";
+import type { Location } from "@/lib/location";
 import { getDb, getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { cleanCode } from "@/lib/referrals";
 
@@ -28,6 +30,7 @@ export default function SignupPage() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", password: "" });
   const [error, setError] = useState("");
+  const [location, setLocation] = useState<Location | null>(null);
   const [busy, setBusy] = useState(false);
   const linkCode = useSyncExternalStore(noChange, codeFromLink, () => "");
   const [typedCode, setTypedCode] = useState<string | null>(null); // null until the customer edits it
@@ -60,6 +63,8 @@ export default function SignupPage() {
         role: "customer",
         created_at: serverTimestamp(),
       });
+      // Saved separately, so a problem with it can never stop the account being created.
+      if (location) await updateDoc(doc(getDb(), "users", cred.user.uid), { location }).catch(() => {});
       if (code) {
         // The account exists now, so a problem here must not stop the customer getting in.
         await fetch("/api/referrals/claim", {
@@ -98,6 +103,7 @@ export default function SignupPage() {
           </div>
           <Field label="Email address" icon={Mail} type="email" autoComplete="email" required placeholder="you@example.com" value={form.email} onChange={set("email")} />
           <Field label="Pickup address" icon={MapPin} autoComplete="street-address" required placeholder="House number, street, area" hint="Where we collect and deliver your laundry in Abuja." value={form.address} onChange={set("address")} />
+          <LocationButton value={location} onChange={setLocation} />
           <Field label="Password" icon={Lock} type="password" autoComplete="new-password" required minLength={8} placeholder="Create a password" hint="At least 8 characters." value={form.password} onChange={set("password")} />
           <Field
             label="Referral code (optional)"

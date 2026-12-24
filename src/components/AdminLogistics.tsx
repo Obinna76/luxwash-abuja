@@ -2,13 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { doc, updateDoc } from "firebase/firestore";
-import { MapPin, MessageCircle, Phone, Truck } from "lucide-react";
+import { MapPin, MessageCircle, Navigation, Phone, Truck } from "lucide-react";
 import { useAuth } from "./AuthProvider";
 import { getDb } from "@/lib/firebase";
 import { useCustomers, useOpenItems, useOpenPickups } from "@/lib/hooks";
 import { updateItemStatuses } from "@/lib/itemActions";
 import { fmtDate } from "@/lib/subscriptions";
+import { mapLink, type Location } from "@/lib/location";
 import { whatsappTo } from "@/lib/site";
+
+const OpenMap = ({ to }: { to: Location }) => (
+  <a href={mapLink(to)} target="_blank" rel="noopener noreferrer" className="mt-1 flex items-center gap-2 text-sm font-semibold text-brand-700">
+    <Navigation size={14} /> Open in Maps
+  </a>
+);
 
 const dayKey = (d: Date) => d.toLocaleDateString("en-CA");
 
@@ -58,6 +65,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
           <div>
             <p className="font-bold text-brand-900">{p.customer_name}</p>
             <p className="mt-1 flex items-center gap-2 text-sm text-brand-900/65"><MapPin size={14} /> {p.address || "No address"}</p>
+            {p.location && <OpenMap to={p.location} />}
             {p.customer_phone && (
               <a href={`tel:${p.customer_phone}`} className="mt-1 flex items-center gap-2 text-sm font-semibold text-brand-700">
                 <Phone size={14} /> {p.customer_phone}
@@ -135,6 +143,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                     <div>
                       <p className="font-bold text-brand-900">{d.name}</p>
                       {c?.address && <p className="mt-1 flex items-center gap-2 text-sm text-brand-900/65"><MapPin size={14} /> {c.address}</p>}
+                      {c?.location && <OpenMap to={c.location} />}
                       {c?.phone && (
                         <a href={`tel:${c.phone}`} className="mt-1 flex items-center gap-2 text-sm font-semibold text-brand-700">
                           <Phone size={14} /> {c.phone}

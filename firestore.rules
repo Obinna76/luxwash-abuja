@@ -80,7 +80,11 @@ service cloud.firestore {
         && request.resource.data.customer_id == request.auth.uid
         && request.resource.data.status == 'requested'
         && request.resource.data.item_count == 0
-        && request.resource.data.keys().hasOnly(['customer_id', 'customer_name', 'customer_phone', 'subscription_id', 'address', 'note', 'requested_date', 'status', 'item_count', 'created_at'])
+        && request.resource.data.keys().hasOnly(['customer_id', 'customer_name', 'customer_phone', 'subscription_id', 'address', 'location', 'note', 'requested_date', 'status', 'item_count', 'created_at'])
+        && (!('location' in request.resource.data)
+          || (request.resource.data.location.keys().hasOnly(['lat', 'lng'])
+              && request.resource.data.location.lat is number
+              && request.resource.data.location.lng is number))
         && get(/databases/$(database)/documents/subscriptions/$(request.resource.data.subscription_id)).data.customer_id == request.auth.uid
         && get(/databases/$(database)/documents/subscriptions/$(request.resource.data.subscription_id)).data.status == 'active');
 

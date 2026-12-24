@@ -6,6 +6,8 @@ import { CalendarCheck, Loader2, MapPin, Truck } from "lucide-react";
 import { getDb } from "@/lib/firebase";
 import { useMyPickups } from "@/lib/hooks";
 import type { Profile } from "@/lib/roles";
+import type { Location } from "@/lib/location";
+import { LocationButton } from "./LocationButton";
 import { fmtDate } from "@/lib/subscriptions";
 import { Badge, Card, CardHeader, inputClass, labelClass, primaryBtn, secondaryBtn, type BadgeTone } from "./dashboard/ui";
 
@@ -40,10 +42,14 @@ export function PickupSection({
   const [date, setDate] = useState("");
   const [address, setAddress] = useState(profile.address ?? "");
   const [note, setNote] = useState("");
+  const [picked, setPicked] = useState<Location | null | undefined>(undefined); // undefined: not touched
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const open = pickups.find((p) => p.status === "requested");
+  // The profile's saved spot only belongs to the profile's address, so drop it if a different one is typed.
+  const usingHome = address.trim() === (profile.address ?? "").trim();
+  const location = picked !== undefined ? picked : usingHome ? profile.location : undefined;
   const past = pickups.filter((p) => p.status !== "requested").slice(0, 5);
 
   async function request(e: React.FormEvent) {
@@ -53,7 +59,7 @@ export function PickupSection({
     if (!date || date < today()) return setError("Choose today or a future date.");
     setBusy(true);
     try {
-      await addDoc(collection(getDb(), "pickups"), {
+      const pickup = {
         customer_id: uid,
         customer_name: profile.name,
         customer_phone: profile.phone,
@@ -64,9 +70,18 @@ export function PickupSection({
         status: "requested",
         item_count: 0,
         created_at: serverTimestamp(),
-      });
+      };
+      const pickups = collection(getDb(), "pickups");
+      try {
+        await addDoc(pickups, location ? { ...pickup, location } : pickup);
+      } catch (err) {
+        // Booking matters more than the pin: retry without it if the database refuses the field.
+        if (!location) throw err;
+        await addDoc(pickups, pickup);
+      }
       setDate("");
       setNote("");
+      setPicked(undefined);
     } catch {
       setError("Could not send your request. Please try again.");
     }
@@ -127,6 +142,7 @@ export function PickupSection({
               Pickup address
               <input required className={inputClass} value={address} onChange={(e) => setAddress(e.target.value)} />
             </label>
+            <LocationButton value={location} onChange={setPicked} />
             <label className={labelClass}>
               Note <span className="font-normal text-brand-900/45">(optional)</span>
               <input

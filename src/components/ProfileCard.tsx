@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { doc, updateDoc } from "firebase/firestore";
+import { deleteField, doc, updateDoc } from "firebase/firestore";
 import { Loader2, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { getDb } from "@/lib/firebase";
 import type { Profile } from "@/lib/roles";
+import { mapLink, type Location } from "@/lib/location";
+import { LocationButton } from "./LocationButton";
 import { Card, CardHeader, inputClass, labelClass, primaryBtn, secondaryBtn } from "./dashboard/ui";
 
 /** Lets a customer view and update their contact details (role is never touched). */
@@ -14,6 +16,7 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
   const [name, setName] = useState(profile.name);
   const [phone, setPhone] = useState(profile.phone);
   const [address, setAddress] = useState(profile.address ?? "");
+  const [location, setLocation] = useState<Location | null>(profile.location ?? null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -21,6 +24,7 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
     setName(profile.name);
     setPhone(profile.phone);
     setAddress(profile.address ?? "");
+    setLocation(profile.location ?? null);
     setMsg(null);
     setEditing(true);
   }
@@ -34,7 +38,7 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
       await updateDoc(doc(getDb(), "users", uid), {
         name: name.trim(),
         phone: phone.trim(),
-        ...(isCustomer ? { address: address.trim() } : {}),
+        ...(isCustomer ? { address: address.trim(), location: location ?? deleteField() } : {}),
       });
       setEditing(false);
       setMsg({ ok: true, text: "Your details have been updated." });
@@ -86,6 +90,7 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
             />
           </label>
           )}
+          {isCustomer && <LocationButton value={location} onChange={setLocation} />}
           {msg && !msg.ok && (
             <p role="alert" className="text-sm font-semibold text-red-600">
               {msg.text}
@@ -109,6 +114,13 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
               <dd className="min-w-0 flex-1 break-words text-sm font-medium text-brand-900">{value}</dd>
             </div>
           ))}
+          {isCustomer && profile.location && (
+            <p className="px-5 py-3 text-sm sm:px-6">
+              <a href={mapLink(profile.location)} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">
+                See your saved location on the map
+              </a>
+            </p>
+          )}
           {msg?.ok && <p className="px-5 py-3 text-sm font-semibold text-leaf-600 sm:px-6">{msg.text}</p>}
         </dl>
       )}

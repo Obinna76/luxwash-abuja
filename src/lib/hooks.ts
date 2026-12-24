@@ -78,6 +78,7 @@ export type Pickup = {
   customer_phone?: string;
   subscription_id?: string;
   address?: string;
+  location?: import("./location").Location;
   note?: string;
   requested_date?: import("firebase/firestore").Timestamp | null;
   item_count: number;

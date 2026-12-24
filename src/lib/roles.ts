@@ -5,6 +5,7 @@ export type Profile = {
   phone: string;
   email: string;
   address?: string;
+  location?: import("./location").Location;
   role: Role;
 };
 
