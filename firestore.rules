@@ -9,6 +9,18 @@ service cloud.firestore {
     function isAdmin() { return signedIn() && myRole() == 'admin'; }
     function isStaff() { return signedIn() && myRole() in ['admin', 'accountant']; }
 
+    // A chat message: text, a photo from this thread's own Cloudinary folder, or both.
+    function validMessage(folder) {
+      let m = request.resource.data;
+      return m.keys().hasOnly(['text', 'image', 'by_uid', 'by_name', 'by_role', 'at'])
+        && m.by_uid == request.auth.uid
+        && m.text is string
+        && m.text.size() <= 1000
+        && (m.text.size() > 0 || 'image' in m)
+        && (!('image' in m) || (m.image is string
+          && m.image.matches('^https://res\\.cloudinary\\.com/.*/' + folder + '/.*')));
+    }
+
     match /users/{uid} {
       // Customers read their own profile; staff can read all.
       allow read: if signedIn() && (request.auth.uid == uid || isStaff());
@@ -130,11 +142,7 @@ service cloud.firestore {
       match /messages/{mid} {
         allow read: if signedIn() && (isStaff() || get(/databases/$(database)/documents/issues/$(issueId)).data.customer_id == request.auth.uid);
         allow create: if signedIn()
-          && request.resource.data.by_uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['text', 'by_uid', 'by_name', 'by_role', 'at'])
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 1000
+          && validMessage('luxwash/issues/' + issueId)
           && (
             (isStaff() && request.resource.data.by_role in ['admin', 'accountant'])
             || (request.resource.data.by_role == 'customer'
@@ -165,11 +173,7 @@ service cloud.firestore {
       match /messages/{mid} {
         allow read: if signedIn() && (cid == request.auth.uid || isStaff());
         allow create: if signedIn()
-          && request.resource.data.by_uid == request.auth.uid
-          && request.resource.data.keys().hasOnly(['text', 'by_uid', 'by_name', 'by_role', 'at'])
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 1000
+          && validMessage('luxwash/support/' + cid)
           && (
             (cid == request.auth.uid && request.resource.data.by_role == 'customer')
             || (isStaff() && request.resource.data.by_role in ['admin', 'accountant'])

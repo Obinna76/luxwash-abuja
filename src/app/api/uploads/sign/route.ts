@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
+import { adminDb } from "@/lib/firebase-admin";
 import { HttpError, requireUser } from "@/lib/server-auth";
 
 const ALLOWED_FORMATS = "jpg,png,webp,heic";
@@ -9,7 +10,8 @@ const ALLOWED_FORMATS = "jpg,png,webp,heic";
  * Issues a short-lived signature so the browser can upload straight to Cloudinary.
  * The folder is decided here, never by the browser:
  *  - profile photos go to luxwash/avatars/<own uid> (any signed-in user)
- *  - problem-report photos go to luxwash/issues/<report id> (staff only)
+ *  - problem-report photos go to luxwash/issues/<report id> (staff, or the customer while the report is open)
+ *  - support chat photos go to luxwash/support/<customer uid> (that customer, or staff)
  */
 export async function POST(req: Request) {
   try {
@@ -22,15 +24,24 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
+    const staff = user.role === "admin" || user.role === "accountant";
+    const id = typeof body.id === "string" && /^[A-Za-z0-9_-]{6,128}$/.test(body.id) ? (body.id as string) : null;
     let folder: string;
     if (body.purpose === "avatar") {
       folder = `luxwash/avatars/${user.uid}`;
     } else if (body.purpose === "issue") {
-      if (user.role !== "admin" && user.role !== "accountant") throw new HttpError("Staff only.", 403);
-      if (typeof body.issueId !== "string" || !/^[A-Za-z0-9_-]{6,40}$/.test(body.issueId)) {
-        throw new HttpError("Invalid report.", 400);
+      if (!id) throw new HttpError("Invalid report.", 400);
+      if (!staff) {
+        const issue = (await adminDb().doc(`issues/${id}`).get()).data();
+        if (issue?.customer_id !== user.uid || issue?.status !== "open") {
+          throw new HttpError("You can't add photos to this report.", 403);
+        }
       }
-      folder = `luxwash/issues/${body.issueId}`;
+      folder = `luxwash/issues/${id}`;
+    } else if (body.purpose === "support") {
+      if (!id) throw new HttpError("Invalid chat.", 400);
+      if (!staff && id !== user.uid) throw new HttpError("You can't add photos to this chat.", 403);
+      folder = `luxwash/support/${id}`;
     } else {
       throw new HttpError("Unknown upload type.", 400);
     }

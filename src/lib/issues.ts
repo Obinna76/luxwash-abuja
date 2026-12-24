@@ -31,7 +31,8 @@ export type Issue = {
 
 export type IssueMessage = {
   id: string;
-  text: string;
+  text: string; // may be empty when there is a photo
+  image?: string; // Cloudinary link
   by_uid: string;
   by_name: string;
   by_role: "customer" | "admin" | "accountant";

@@ -5,13 +5,20 @@ const ACCEPT = /^image\/(jpeg|png|webp|heic|heif)$/;
 
 export const ACCEPTED_IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/heic";
 
+/** Why a file can't be uploaded, or null if it can. */
+export function checkImage(file: File): string | null {
+  if (!ACCEPT.test(file.type)) return "Please choose a JPG, PNG, WebP or HEIC photo.";
+  if (file.size > MAX_BYTES) return "That photo is larger than 8 MB. Please choose a smaller one.";
+  return null;
+}
+
 /**
  * Uploads one image to Cloudinary through a server-issued signature.
  * `purpose` decides where it is stored; the server enforces the folder.
  */
-export async function uploadImage(file: File, purpose: "avatar" | "issue", issueId?: string): Promise<string> {
-  if (!ACCEPT.test(file.type)) throw new Error("Please choose a JPG, PNG, WebP or HEIC photo.");
-  if (file.size > MAX_BYTES) throw new Error("That photo is larger than 8 MB. Please choose a smaller one.");
+export async function uploadImage(file: File, purpose: "avatar" | "issue" | "support", id?: string): Promise<string> {
+  const problem = checkImage(file);
+  if (problem) throw new Error(problem);
 
   const user = getFirebaseAuth().currentUser;
   if (!user) throw new Error("Please log in again.");
@@ -20,7 +27,7 @@ export async function uploadImage(file: File, purpose: "avatar" | "issue", issue
   const signRes = await fetch("/api/uploads/sign", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ purpose, issueId }),
+    body: JSON.stringify({ purpose, id }),
   });
   const s = await signRes.json();
   if (!signRes.ok) throw new Error(s.error ?? "Could not prepare the upload.");
