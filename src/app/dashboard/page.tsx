@@ -11,6 +11,7 @@ import { ClothesPreview } from "@/components/ClothesPreview";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
+import { PromoSlider } from "@/components/PromoSlider";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
 import { SupportCard } from "@/components/SupportCard";
 import { Skeleton, secondaryBtn } from "@/components/dashboard/ui";
@@ -205,6 +206,7 @@ function Content() {
         {/* Main grid */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
           <div className="min-w-0 space-y-6 lg:col-span-2">
+            <PromoSlider variant="card" />
             {current && (
               <SubscriptionCard
                 sub={current}

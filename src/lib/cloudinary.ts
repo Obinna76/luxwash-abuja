@@ -16,7 +16,7 @@ export function checkImage(file: File): string | null {
  * Uploads one image to Cloudinary through a server-issued signature.
  * `purpose` decides where it is stored; the server enforces the folder.
  */
-export async function uploadImage(file: File, purpose: "avatar" | "issue" | "support", id?: string): Promise<string> {
+export async function uploadImage(file: File, purpose: "avatar" | "issue" | "support" | "promotion", id?: string): Promise<string> {
   const problem = checkImage(file);
   if (problem) throw new Error(problem);
 

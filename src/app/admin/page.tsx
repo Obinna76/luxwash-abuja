@@ -7,6 +7,7 @@ import {
   ClipboardList,
   CreditCard,
   LayoutDashboard,
+  Megaphone,
   Menu,
   MessageSquare,
   Layers,
@@ -29,13 +30,14 @@ import { AdminSupport } from "@/components/AdminSupport";
 import { AdminOverview } from "@/components/AdminOverview";
 import { AdminSubscriptions } from "@/components/AdminSubscriptions";
 import { AdminPlans } from "@/components/AdminPlans";
+import { AdminPromotions } from "@/components/AdminPromotions";
 import { AdminIntake } from "@/components/AdminIntake";
 import { AdminItems } from "@/components/AdminItems";
 import { AdminReports } from "@/components/AdminReports";
 import { AdminPayments } from "@/components/AdminPayments";
 import { AdminLogistics } from "@/components/AdminLogistics";
 
-type Tab = "overview" | "problems" | "support" | "reports" | "payments" | "intake" | "logistics" | "items" | "subscriptions" | "plans" | "users";
+type Tab = "overview" | "problems" | "support" | "reports" | "payments" | "intake" | "logistics" | "items" | "subscriptions" | "plans" | "promotions" | "users";
 
 const META: Record<Tab, { label: string; icon: LucideIcon; title: string; description: string }> = {
   overview: { label: "Overview", icon: LayoutDashboard, title: "Overview", description: "What needs your attention today." },
@@ -48,6 +50,7 @@ const META: Record<Tab, { label: string; icon: LucideIcon; title: string; descri
   reports: { label: "Reports", icon: BarChart3, title: "Reports", description: "Revenue, activity and customers at a glance." },
   subscriptions: { label: "Subscriptions", icon: Repeat, title: "Subscriptions", description: "Activate, pause and end customer plans." },
   plans: { label: "Plans & pricing", icon: Layers, title: "Plans & pricing", description: "Set prices and weekly item limits." },
+  promotions: { label: "Promotions", icon: Megaphone, title: "Promotions", description: "Offers shown to customers in the banner and on the Promotions page." },
   users: { label: "Users", icon: Users, title: "Users", description: "Create accounts, change roles and reset passwords." },
 };
 
@@ -55,7 +58,7 @@ const GROUPS: { title: string; tabs: Tab[] }[] = [
   { title: "", tabs: ["overview"] },
   { title: "Operations", tabs: ["intake", "logistics", "items", "problems", "support"] },
   { title: "Finance", tabs: ["payments", "reports"] },
-  { title: "Management", tabs: ["subscriptions", "plans", "users"] },
+  { title: "Management", tabs: ["subscriptions", "plans", "promotions", "users"] },
 ];
 
 /** Count bubble shown on a nav item when something needs attention. */
@@ -77,7 +80,7 @@ function Content() {
   const { profile } = useAuth();
   const isAdmin = profile?.role === "admin";
   const allowed: Tab[] = isAdmin
-    ? ["overview", "intake", "logistics", "items", "problems", "support", "payments", "reports", "subscriptions", "plans", "users"]
+    ? ["overview", "intake", "logistics", "items", "problems", "support", "payments", "reports", "subscriptions", "plans", "promotions", "users"]
     : ["overview", "payments", "reports", "subscriptions"];
   const [tab, setTab] = useState<Tab>("overview");
   const [intakeFor, setIntakeFor] = useState("");
@@ -252,6 +255,7 @@ function Content() {
           {tab === "reports" && profile && <AdminReports role={profile.role as "admin" | "accountant"} />}
           {tab === "subscriptions" && <AdminSubscriptions canEdit={isAdmin} />}
           {tab === "plans" && isAdmin && <AdminPlans />}
+          {tab === "promotions" && isAdmin && <AdminPromotions />}
           {tab === "users" && isAdmin && <AdminUsers />}
         </main>
       </div>

@@ -12,6 +12,7 @@ const ALLOWED_FORMATS = "jpg,png,webp,heic";
  *  - profile photos go to luxwash/avatars/<own uid> (any signed-in user)
  *  - problem-report photos go to luxwash/issues/<report id> (staff, or the customer while the report is open)
  *  - support chat photos go to luxwash/support/<customer uid> (that customer, or staff)
+ *  - promotion images go to luxwash/promotions/<promotion id> (admin only)
  */
 export async function POST(req: Request) {
   try {
@@ -42,6 +43,10 @@ export async function POST(req: Request) {
       if (!id) throw new HttpError("Invalid chat.", 400);
       if (!staff && id !== user.uid) throw new HttpError("You can't add photos to this chat.", 403);
       folder = `luxwash/support/${id}`;
+    } else if (body.purpose === "promotion") {
+      if (user.role !== "admin") throw new HttpError("Only an admin can do this.", 403);
+      if (!id) throw new HttpError("Invalid promotion.", 400);
+      folder = `luxwash/promotions/${id}`;
     } else {
       throw new HttpError("Unknown upload type.", 400);
     }

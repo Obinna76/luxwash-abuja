@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect } from "react";
 import { collection, doc, serverTimestamp, writeBatch } from "firebase/firestore";
 import { useAuth } from "./AuthProvider";
 import { MessageBubble, MessageComposer } from "./Messaging";
 import { uploadImage } from "@/lib/cloudinary";
 import { getDb } from "@/lib/firebase";
 import { useSupportMessages } from "@/lib/hooks";
+import { markSupportSeen } from "@/lib/headerAlerts";
 import { MAX_SUPPORT_MESSAGE } from "@/lib/support";
 
 /**
@@ -15,6 +17,12 @@ import { MAX_SUPPORT_MESSAGE } from "@/lib/support";
 export function SupportChat({ customerId, customerName, staff }: { customerId: string; customerName: string; staff: boolean }) {
   const { user, profile } = useAuth();
   const { data: messages, loading } = useSupportMessages(customerId);
+  // Opening the chat counts as reading it, which clears the header dot.
+  const newest = messages.at(-1)?.at?.toMillis() ?? 0;
+  useEffect(() => {
+    if (!staff && newest) markSupportSeen(customerId, newest);
+  }, [staff, customerId, newest]);
+
   async function send(body: string, image?: string) {
     if (!user || !profile) throw new Error("Please log in again.");
     const db = getDb();

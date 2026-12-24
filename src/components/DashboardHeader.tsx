@@ -1,20 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, MessageCircle, MessageSquare } from "lucide-react";
+import { ChevronRight, Megaphone, MessageCircle, MessageSquare } from "lucide-react";
 import { Logo } from "./Logo";
 import { InstallButton } from "./InstallButton";
 import { Avatar } from "./Avatar";
 import { useAuth } from "./AuthProvider";
 import { whatsappLink } from "@/lib/site";
 import { useCustomerIssues } from "@/lib/hooks";
+import { useHasLivePromotion, useSupportAlert } from "@/lib/headerAlerts";
 
 export { initials } from "./Avatar";
+
+const iconLink = (active: boolean) =>
+  `relative grid h-10 w-10 place-items-center rounded-xl transition ${
+    active ? "bg-brand-50 text-brand-700 hover:bg-brand-100" : "text-brand-900/70 hover:bg-brand-50 hover:text-brand-900"
+  }`;
+
+const Dot = () => <span aria-hidden className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white" />;
 
 export function DashboardHeader({ wide = false }: { wide?: boolean }) {
   const { user, profile } = useAuth();
   const { data: issues } = useCustomerIssues(profile?.role === "customer" ? user?.uid : undefined);
   const openReports = issues.filter((i) => i.status === "open").length;
+  const hasPromotion = useHasLivePromotion(profile?.role === "customer");
+  const chat = useSupportAlert(profile?.role === "customer" ? user?.uid : undefined);
+  const chatLabel = [
+    "Support chat and reports",
+    chat === "unread" && "new reply",
+    chat === "waiting" && "chat in progress",
+    openReports > 0 && `${openReports} ${openReports === 1 ? "report needs" : "reports need"} your reply`,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
   return (
     <header className="sticky top-0 z-30 border-b border-brand-900/[0.06] bg-white/90 backdrop-blur">
@@ -27,11 +45,22 @@ export function DashboardHeader({ wide = false }: { wide?: boolean }) {
           <InstallButton />
           {profile?.role === "customer" && (
             <Link
+              href="/promotions"
+              aria-label={hasPromotion ? "Promotions, offers on now" : "Promotions"}
+              className={iconLink(hasPromotion)}
+            >
+              <Megaphone size={20} />
+              {hasPromotion && <Dot />}
+            </Link>
+          )}
+          {profile?.role === "customer" && (
+            <Link
               href="/reports"
-              aria-label={openReports > 0 ? `Reports about your clothes, ${openReports} need your reply` : "Reports about your clothes"}
-              className="relative grid h-10 w-10 place-items-center rounded-xl text-brand-900/70 transition hover:bg-brand-50 hover:text-brand-900"
+              aria-label={chatLabel}
+              className={iconLink(!!chat || openReports > 0)}
             >
               <MessageSquare size={20} />
+              {openReports === 0 && chat && <Dot />}
               {openReports > 0 && (
                 <span className="absolute -right-0.5 -top-0.5 inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-red-500 px-1 text-[11px] font-bold leading-5 text-white ring-2 ring-white">
                   {openReports}
