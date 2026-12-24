@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Download, Plus, Share, X } from "lucide-react";
 
 type InstallPromptEvent = Event & {
@@ -60,7 +61,7 @@ export function InstallButton() {
         <Download size={16} /> <span className="hidden sm:inline">Install app</span>
       </button>
 
-      {showSteps && (
+      {showSteps && createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -114,7 +115,8 @@ export function InstallButton() {
               Got it
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
