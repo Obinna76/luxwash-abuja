@@ -9,6 +9,8 @@ import { useAllSubscriptions, useCustomers, useOpenPickups, type Customer } from
 import { CLOTHING_TYPES, formatTag } from "@/lib/items";
 import { notifyItemsChanged } from "@/lib/itemActions";
 import { currentWeek, itemsUsed } from "@/lib/subscriptions";
+import { freeToApply } from "@/lib/referrals";
+import { useFreeClothes } from "@/lib/useFreeClothes";
 
 type Line = { type: string; qty: number; notes: string };
 const MAX_PER_INTAKE = 100;
@@ -26,6 +28,8 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [tags, setTags] = useState<string[]>([]);
+  const [freeUsed, setFreeUsed] = useState(0); // free clothes spent on the last save
+  const freeBalance = useFreeClothes(customer?.id);
 
   const q = search.trim().toLowerCase();
   const matches = q
@@ -39,7 +43,8 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
   const sub = customer ? subs.find((s) => s.customer_id === customer.id && s.status === "active") : undefined;
   const used = sub ? itemsUsed(sub) : 0;
   const total = lines.reduce((n, l) => n + (Number.isFinite(l.qty) ? l.qty : 0), 0);
-  const overBy = sub ? used + total - sub.max_items : 0;
+  const free = sub ? freeToApply(used, total, sub.max_items, freeBalance) : 0;
+  const overBy = sub ? used + total - free - sub.max_items : 0;
   const tooMany = total > MAX_PER_INTAKE;
 
   const setLine = (i: number, patch: Partial<Line>) =>
@@ -50,12 +55,19 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
     setBusy(true);
     setError("");
     setTags([]);
+    setFreeUsed(0);
     try {
       const db = getDb();
       const created = await runTransaction(db, async (tx) => {
         const counterRef = doc(db, "counters", "items");
         const subRef = doc(db, "subscriptions", sub.id);
-        const [counter, subSnap] = await Promise.all([tx.get(counterRef), tx.get(subRef)]);
+        const accountRef = doc(db, "referral_accounts", customer.id);
+        // Only read the balance when there is one to spend, so logging never depends on it otherwise.
+        const [counter, subSnap, account] = await Promise.all([
+          tx.get(counterRef),
+          tx.get(subRef),
+          freeBalance > 0 ? tx.get(accountRef) : null,
+        ]);
         const live = subSnap.data();
         if (!live || live.status !== "active") throw new Error("This customer's plan is no longer active.");
 
@@ -65,12 +77,16 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
         const weekStart = live.week_start as Timestamp | null;
         const currentUsed = weekStart && weekStart.toDate() >= week.from ? (live.items_this_week as number) : 0;
 
+        const balance: number = account?.data()?.free_balance ?? 0;
+        const freeNow = freeToApply(currentUsed, total, live.max_items as number, balance);
+
         let next: number = counter.exists() ? counter.data().next : 1;
         const pickupRef = linked ? doc(db, "pickups", linked.id) : doc(collection(db, "pickups"));
         if (linked) {
           tx.update(pickupRef, {
             status: "collected",
             item_count: total,
+            free_count: freeNow,
             subscription_id: sub.id,
             collected_by: user.uid,
             collected_at: serverTimestamp(),
@@ -83,6 +99,7 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
             address: customer.address ?? "",
             status: "collected",
             item_count: total,
+            free_count: freeNow,
             created_by: user.uid,
             created_at: serverTimestamp(),
           });
@@ -119,12 +136,17 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
         }
         tx.set(counterRef, { next });
         tx.update(subRef, {
-          items_this_week: currentUsed + total,
+          // Free clothes don't count against the weekly allowance.
+          items_this_week: currentUsed + total - freeNow,
           week_start: Timestamp.fromDate(week.from),
         });
-        return { out, newIds };
+        if (freeNow > 0) {
+          tx.update(accountRef, { free_balance: balance - freeNow, free_used: (account?.data()?.free_used ?? 0) + freeNow });
+        }
+        return { out, newIds, freeNow };
       });
       setTags(created.out);
+      setFreeUsed(created.freeNow);
       void notifyItemsChanged(created.newIds, "received");
       setLines([{ type: CLOTHING_TYPES[0], qty: 1, notes: "" }]);
     } catch (err) {
@@ -194,6 +216,7 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
           {sub && (
             <p className="mt-4 text-sm text-brand-900/70">
               <strong>{sub.plan_name}</strong> plan · used {used} of {sub.max_items} items this week
+              {freeBalance > 0 && <span className="font-semibold text-leaf-600"> · {freeBalance} free from referrals</span>}
             </p>
           )}
         </div>
@@ -237,6 +260,11 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
           <p className="mt-3 text-4xl font-extrabold text-brand-700">{total}</p>
           <p className="text-sm font-semibold text-brand-900/55">items to log</p>
 
+          {free > 0 && (
+            <p className="mt-4 rounded-2xl bg-leaf-50 p-4 text-sm font-semibold text-leaf-600">
+              {free} over the weekly limit will use the customer&apos;s free clothes.
+            </p>
+          )}
           {sub && overBy > 0 && (
             <p className="mt-4 flex items-start gap-2 rounded-2xl bg-red-50 p-4 text-sm font-semibold text-red-700">
               <AlertTriangle size={18} className="mt-0.5 shrink-0" />
@@ -257,7 +285,7 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
           {tags.length > 0 && (
             <div className="mt-5 rounded-2xl bg-leaf-50 p-4">
               <p className="flex items-center gap-2 text-sm font-bold text-leaf-600">
-                <CheckCircle2 size={18} /> {tags.length} items logged
+                <CheckCircle2 size={18} /> {tags.length} items logged{freeUsed > 0 ? ` (${freeUsed} free)` : ""}
               </p>
               <ul className="mt-2 max-h-48 space-y-1 overflow-auto text-xs font-semibold text-brand-900/80">
                 {tags.map((t) => <li key={t}>{t}</li>)}

@@ -182,6 +182,16 @@ service cloud.firestore {
       }
     }
 
+    // Free clothes earned by referrals. Only the server adds to a balance; the admin's item
+    // logging may spend it. Referral codes and who-referred-whom are server-only (denied here).
+    match /referral_accounts/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isStaff());
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['free_balance', 'free_used'])
+        && request.resource.data.free_balance >= 0
+        && request.resource.data.free_balance <= resource.data.free_balance;
+    }
+
     // Every other collection is denied until its section is built.
   }
 }

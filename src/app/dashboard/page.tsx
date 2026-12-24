@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import { ArrowRight, ArrowUpRight, CalendarClock, Clock, Gauge, Info, PackageCheck, Shirt, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarClock, ChevronRight, Clock, Gauge, Gift, Info, PackageCheck, Shirt, Sparkles, X } from "lucide-react";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
@@ -16,6 +16,7 @@ import { SubscriptionCard } from "@/components/SubscriptionCard";
 import { SupportCard } from "@/components/SupportCard";
 import { Skeleton, secondaryBtn } from "@/components/dashboard/ui";
 import { useMyItems, useMyPayments, useMyPickups, useMySubscriptions } from "@/lib/hooks";
+import { useFreeClothes } from "@/lib/useFreeClothes";
 import { fmtDate, isLive, itemsUsed, renewalDue, statusLabel } from "@/lib/subscriptions";
 
 function greeting(d = new Date()) {
@@ -87,6 +88,7 @@ function Content() {
   const { data: pickups } = useMyPickups(uid);
   const { data: payments } = useMyPayments(uid);
   const [choosing, setChoosing] = useState(false);
+  const freeClothes = useFreeClothes(uid);
 
   const live = subs.filter(isLive);
   const current = live.find((s) => s.status !== "pending") ?? live[0];
@@ -202,6 +204,22 @@ function Content() {
             </div>
           )
         )}
+
+        <Link
+          href="/referrals"
+          className="flex items-center gap-3 rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card transition hover:bg-brand-50/50 sm:p-5"
+        >
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-leaf-50 text-leaf-600">
+            <Gift size={18} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold text-brand-900">Refer &amp; earn free clothes</span>
+            <span className="block text-sm text-brand-900/65">
+              {freeClothes > 0 ? `You have ${freeClothes} free ${freeClothes === 1 ? "item" : "items"} left` : "Invite a friend and get 3 free"}
+            </span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-brand-900/35" />
+        </Link>
 
         {/* Main grid */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">

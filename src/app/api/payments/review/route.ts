@@ -3,6 +3,7 @@ import { FieldValue, Timestamp, type DocumentReference, type Firestore, type Tra
 import { adminDb } from "@/lib/firebase-admin";
 import { HttpError, requireStaff } from "@/lib/server-auth";
 import { notifyPayment } from "@/lib/notify";
+import { prepareReferralReward } from "@/lib/referrals-server";
 
 const DAY = 864e5;
 
@@ -59,7 +60,9 @@ export async function POST(req: Request) {
         if (!p.exists) throw new HttpError("Payment not found.", 404);
         if (p.data()!.status !== "pending") throw new HttpError("This payment was already reviewed.", 409);
         const loaded = await loadSubscription(tx, db, p.data()!.subscription_id);
+        const reward = await prepareReferralReward(tx, db, loaded.sub.customer_id);
         applyToSubscription(tx, loaded);
+        reward();
         tx.update(pRef, {
           status: "confirmed",
           confirmed_by: actor.uid,
@@ -88,6 +91,7 @@ export async function POST(req: Request) {
       await db.runTransaction(async (tx) => {
         const loaded = await loadSubscription(tx, db, String(body.subscriptionId));
         const { sub } = loaded;
+        const reward = await prepareReferralReward(tx, db, sub.customer_id);
         const payRef = db.collection("payments").doc();
         notifyId = payRef.id;
         tx.set(payRef, {
@@ -107,6 +111,7 @@ export async function POST(req: Request) {
           paid_at: FieldValue.serverTimestamp(),
         });
         applyToSubscription(tx, loaded);
+        reward();
       });
     } else {
       throw new HttpError("Unknown action.", 400);

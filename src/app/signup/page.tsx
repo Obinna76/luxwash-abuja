@@ -2,18 +2,36 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { Gift, Lock, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { AuthShell, ConfigNotice, Field, FormError, SubmitButton, authMessage } from "@/components/AuthShell";
 import { getDb, getFirebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
+import { cleanCode } from "@/lib/referrals";
+
+// A shared link looks like /signup?ref=ABC234
+const noChange = () => () => {};
+const codeFromLink = () => cleanCode(new URLSearchParams(window.location.search).get("ref") ?? "");
+
+/** Looks a code up. Returns null if the check itself couldn't run, so sign-up is never blocked by it. */
+async function checkCode(code: string): Promise<{ valid: boolean; name?: string } | null> {
+  try {
+    const res = await fetch(`/api/referrals/check?code=${encodeURIComponent(code)}`);
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function SignupPage() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", phone: "", email: "", address: "", password: "" });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const linkCode = useSyncExternalStore(noChange, codeFromLink, () => "");
+  const [typedCode, setTypedCode] = useState<string | null>(null); // null until the customer edits it
+  const code = typedCode ?? linkCode;
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -27,6 +45,11 @@ export default function SignupPage() {
     }
     setBusy(true);
     try {
+      if (code && (await checkCode(code))?.valid === false) {
+        setError("That referral code doesn't exist. Check it, or leave the box empty.");
+        setBusy(false);
+        return;
+      }
       const cred = await createUserWithEmailAndPassword(getFirebaseAuth(), form.email.trim(), form.password);
       await updateProfile(cred.user, { displayName: form.name.trim() });
       await setDoc(doc(getDb(), "users", cred.user.uid), {
@@ -37,6 +60,14 @@ export default function SignupPage() {
         role: "customer",
         created_at: serverTimestamp(),
       });
+      if (code) {
+        // The account exists now, so a problem here must not stop the customer getting in.
+        await fetch("/api/referrals/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${await cred.user.getIdToken()}` },
+          body: JSON.stringify({ code }),
+        }).catch(() => {});
+      }
       router.replace("/dashboard");
     } catch (err) {
       setError(authMessage(err));
@@ -68,6 +99,15 @@ export default function SignupPage() {
           <Field label="Email address" icon={Mail} type="email" autoComplete="email" required placeholder="you@example.com" value={form.email} onChange={set("email")} />
           <Field label="Pickup address" icon={MapPin} autoComplete="street-address" required placeholder="House number, street, area" hint="Where we collect and deliver your laundry in Abuja." value={form.address} onChange={set("address")} />
           <Field label="Password" icon={Lock} type="password" autoComplete="new-password" required minLength={8} placeholder="Create a password" hint="At least 8 characters." value={form.password} onChange={set("password")} />
+          <Field
+            label="Referral code (optional)"
+            icon={Gift}
+            autoComplete="off"
+            placeholder="e.g. ABC234"
+            hint={linkCode && code === linkCode ? "Added from your invite link." : "Got a code from a friend? Enter it here."}
+            value={code}
+            onChange={(e) => setTypedCode(cleanCode(e.target.value))}
+          />
           <FormError message={error} />
           <SubmitButton busy={busy}>Create account</SubmitButton>
         </form>
