@@ -13,9 +13,6 @@ type Variant = "card" | "bar";
 const ROTATE_MS = 6000;
 const CLOSED = "lw-promo-slider-closed";
 
-// The bar shows a picture only if the whole of it stays readable in a small box.
-const fitsBar = (ratio: number) => ratio >= 0.75 && ratio <= 2.4;
-
 // Kept between pages so the slider doesn't blink while it reloads.
 let cache: Promotion[] = [];
 
@@ -58,7 +55,6 @@ export function PromoSlider({ variant }: { variant: Variant }) {
   return <Slider variant={variant} slides={list} onClose={close} />;
 }
 
-const control = "grid shrink-0 place-items-center rounded-lg text-brand-900/60 transition hover:bg-brand-50 hover:text-brand-900";
 
 const arrow = "absolute top-1/2 grid h-10 w-9 -translate-y-1/2 place-items-center text-white drop-shadow-[0_1px_3px_rgb(0_0_0/0.7)]";
 
@@ -67,7 +63,6 @@ export function Slider({ variant, slides, onClose }: { variant: Variant; slides:
   const [hovered, setHovered] = useState(false);
   const [touched, setTouched] = useState(false);
   const [focused, setFocused] = useState(false);
-  const [ratios, setRatios] = useState<Record<string, number>>({}); // image width ÷ height, once loaded
   const count = slides.length;
   const active = index % count;
   const current = slides[active];
@@ -95,14 +90,6 @@ export function Slider({ variant, slides, onClose }: { variant: Variant; slides:
     onBlur: () => setFocused(false),
   };
 
-  // Records an image's shape. Also used as a ref, for images that loaded before React was listening.
-  function measure(img: HTMLImageElement | null) {
-    const id = img?.dataset.id;
-    if (!img || !id || !img.complete || !img.naturalHeight || ratios[id]) return;
-    const ratio = img.naturalWidth / img.naturalHeight;
-    setRatios((r) => ({ ...r, [id]: ratio }));
-  }
-
   const dots = count > 1 && (
     <div className="flex h-4 items-center">
       {slides.map((s, i) => (
@@ -113,53 +100,28 @@ export function Slider({ variant, slides, onClose }: { variant: Variant; slides:
     </div>
   );
 
-  const buttons = (
-    <div className="flex shrink-0 items-center">
-      {count > 1 && (
-        <>
-          <button onClick={() => setIndex((active - 1 + count) % count)} aria-label="Previous offer" className={`${control} h-8 w-7`}>
-            <ChevronLeft size={18} />
-          </button>
-          <button onClick={() => setIndex((active + 1) % count)} aria-label="Next offer" className={`${control} h-8 w-7`}>
-            <ChevronRight size={18} />
-          </button>
-        </>
-      )}
-      <button onClick={onClose} aria-label="Close offers" className={`${control} h-8 w-8`}>
-        <X size={16} />
-      </button>
-    </div>
-  );
-
   if (!card) {
-    const ratio = ratios[current.id];
-    const showImage = !!current.image && !!ratio && fitsBar(ratio);
     return (
       <aside {...events} className="border-b border-brand-900/[0.06] bg-white">
         <div className="mx-auto flex h-[60px] max-w-3xl items-center gap-3 px-4 sm:px-6">
-          {current.image && (
-            <Link href={`/promotions/${current.id}`} tabIndex={-1} aria-hidden className={showImage ? "shrink-0" : "invisible absolute h-0 w-0 overflow-hidden"}>
-              {/* c_limit keeps the whole picture and its shape */}
+          {current.image ? (
+            <Link href={`/promotions/${current.id}`} tabIndex={-1} aria-hidden className="shrink-0">
+              {/* A small round thumbnail, cropped around the most interesting part of the picture. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                key={current.id}
-                src={transformed(current.image, "c_limit,w_264,h_132,f_auto,q_auto")}
-                alt=""
-                data-id={current.id}
-                ref={measure}
-                onLoad={(e) => measure(e.currentTarget)}
-                className="h-11 w-auto max-w-none rounded-md"
-              />
+              <img src={transformed(current.image, "c_fill,g_auto,w_108,h_108,f_auto,q_auto")} alt="" className="h-9 w-9 rounded-full object-cover" />
             </Link>
+          ) : (
+            <Megaphone size={18} className="shrink-0 text-brand-700" />
           )}
-          {!showImage && <Megaphone size={18} className="shrink-0 text-brand-700" />}
           <div className="min-w-0 flex-1">
-            <Link href={`/promotions/${current.id}`} className={`text-[13px] font-semibold leading-[18px] text-brand-900 hover:underline ${count > 1 ? "line-clamp-2" : "line-clamp-3"}`}>
+            <Link href={`/promotions/${current.id}`} className="block truncate text-[13px] font-semibold leading-[18px] text-brand-900 hover:underline">
               {current.headline}
             </Link>
             {dots}
           </div>
-          {buttons}
+          <button onClick={onClose} aria-label="Close offers" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-brand-900/60 transition hover:bg-brand-50 hover:text-brand-900">
+            <X size={16} />
+          </button>
         </div>
       </aside>
     );
