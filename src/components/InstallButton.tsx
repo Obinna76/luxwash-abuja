@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Download, Plus, Share, X } from "lucide-react";
 
@@ -9,6 +9,18 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+// The device never changes while the page is open, so there is nothing to subscribe to.
+const subscribe = () => () => {};
+
+/** True on an iPhone or iPad that hasn't opened the site from the Home Screen. */
+function needsIosSteps() {
+  const standalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  return ios && !standalone;
+}
+
 /**
  * Shows an "Install app" button. On browsers that allow a one-tap install (Chrome, Edge, Android),
  * it runs the install prompt. On iPhone and iPad, which have no install prompt, it explains how to
@@ -16,24 +28,16 @@ type InstallPromptEvent = Event & {
  */
 export function InstallButton() {
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
-  const [isIos, setIsIos] = useState(false);
+  // False on the server and during hydration, so both render the same thing.
+  const isIos = useSyncExternalStore(subscribe, needsIosSteps, () => false);
   const [showSteps, setShowSteps] = useState(false);
 
   useEffect(() => {
-    const standalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    setIsIos(ios && !standalone);
-
     const onPrompt = (e: Event) => {
       e.preventDefault();
       setPrompt(e as InstallPromptEvent);
     };
-    const onInstalled = () => {
-      setPrompt(null);
-      setIsIos(false);
-    };
+    const onInstalled = () => setPrompt(null);
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
     return () => {
