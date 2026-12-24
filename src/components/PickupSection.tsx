@@ -17,6 +17,12 @@ const label: Record<string, [string, BadgeTone]> = {
   cancelled: ["Cancelled", "gray"],
 };
 
+/** Asks for confirmation, then cancels. Throws if the update fails. */
+export async function cancelPickup(id: string) {
+  if (!window.confirm("Cancel this pickup request?")) return;
+  await updateDoc(doc(getDb(), "pickups", id), { status: "cancelled" });
+}
+
 export function PickupSection({
   uid,
   profile,
@@ -68,9 +74,8 @@ export function PickupSection({
   }
 
   async function cancel(id: string) {
-    if (!window.confirm("Cancel this pickup request?")) return;
     try {
-      await updateDoc(doc(getDb(), "pickups", id), { status: "cancelled" });
+      await cancelPickup(id);
     } catch {
       setError("Could not cancel. Please try again.");
     }
@@ -78,7 +83,7 @@ export function PickupSection({
 
   return (
     <Card id="pickups">
-      <CardHeader icon={Truck} title="Pickups" subtitle="Schedule a collection from your door" />
+      <CardHeader icon={Truck} title={showHistory ? "Pickups" : "Book a pickup"} subtitle="Schedule a collection from your door" />
 
       <div className="p-5 sm:p-6">
         {open ? (

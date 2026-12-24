@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, BarChart3, Gauge, Layers, RefreshCw, Shirt } from "lucide-react";
+import { AlertTriangle, BarChart3, Gauge, RefreshCw, Shirt } from "lucide-react";
 import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
 import { ItemRow } from "@/components/MyClothes";
 import { useAuth } from "@/components/AuthProvider";
@@ -49,7 +49,14 @@ function Content() {
   const { current, isActive, loading } = useMyPlan(user?.uid);
   const { data: items, loading: itemsLoading } = useMyItems(user?.uid);
 
-  if (loading) return <Skeleton className="h-56 rounded-3xl" />;
+  if (loading || itemsLoading) {
+    return (
+      <>
+        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-64 rounded-2xl" />
+      </>
+    );
+  }
 
   if (!current || !isActive) {
     return (
@@ -80,7 +87,6 @@ function Content() {
   const byType = Object.entries(
     thisWeek.reduce<Record<string, number>>((acc, i) => ((acc[i.type] = (acc[i.type] ?? 0) + 1), acc), {}),
   ).sort((a, b) => b[1] - a[1]);
-  const typePeak = byType[0]?.[1] ?? 1;
 
   return (
     <>
@@ -95,7 +101,12 @@ function Content() {
             {win && (
               <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-white/15">
                 <RefreshCw size={13} />
-                Resets {win.daysLeft <= 1 ? "tomorrow" : `in ${win.daysLeft} days`} · {shortDate(win.from)} – {shortDate(new Date(win.to.getTime() - 1))}
+                Resets {win.daysLeft <= 1 ? "tomorrow" : `in ${win.daysLeft} days`}
+              </p>
+            )}
+            {win && (
+              <p className="mt-2 text-xs text-white/55">
+                Week of {shortDate(win.from)} – {shortDate(new Date(win.to.getTime() - 1))}
               </p>
             )}
           </div>
@@ -113,83 +124,82 @@ function Content() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader icon={BarChart3} title="Recent weeks" subtitle="Items logged in each 7-day window" />
-          {weeks.length === 0 ? (
-            <EmptyState icon={BarChart3} title="No weeks yet" text="Your weekly history will build up here." />
-          ) : (
-            <div className="px-5 pb-5 pt-8 sm:px-6">
-              <div className="relative flex h-44 items-end gap-3 border-b border-brand-900/10 sm:gap-5">
-                {/* Weekly limit reference line */}
-                <div className="pointer-events-none absolute inset-x-0 border-t border-dashed border-brand-900/25" style={{ bottom: `${(max / peak) * 100}%` }}>
-                  <span className="absolute -top-5 right-0 text-[11px] font-semibold text-brand-900/45">Limit {max}</span>
+      <Card>
+        <CardHeader
+          icon={BarChart3}
+          title="Recent weeks"
+          subtitle="Items logged in each 7-day window"
+          action={
+            <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-brand-900/55">
+              <span aria-hidden className="w-4 border-t-2 border-dashed border-brand-900/30" />
+              Limit {max}
+            </span>
+          }
+        />
+        {weeks.length === 0 ? (
+          <EmptyState icon={BarChart3} title="No weeks yet" text="Your weekly history will build up here." />
+        ) : (
+          <div className="px-4 pb-4 pt-9 sm:px-6 sm:pb-5">
+            <div className="relative flex h-40 gap-2 border-b border-brand-900/10 sm:h-44 sm:gap-5">
+              {/* Weekly limit reference line */}
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 border-t border-dashed border-brand-900/25" style={{ bottom: `${(max / peak) * 100}%` }} />
+              {weeks.map((w) => (
+                <div key={w.from.getTime()} className="relative flex h-full flex-1 items-end justify-center">
+                  <span
+                    className={`absolute rounded bg-white px-1 text-xs font-bold tabular-nums ${w.count > max ? "text-red-600" : w.current ? "text-brand-900" : "text-brand-900/55"}`}
+                    style={{ bottom: `calc(${(w.count / peak) * 100}% + 4px)` }}
+                  >
+                    {w.count}
+                  </span>
+                  <div
+                    className={`relative w-full max-w-10 rounded-t-md ${w.count > max ? "bg-red-400" : w.current ? "bg-brand-700" : "bg-brand-200"}`}
+                    style={{ height: `${Math.max(w.count ? 3 : 0, (w.count / peak) * 100)}%` }}
+                  />
                 </div>
-                {weeks.map((w) => (
-                  <div key={w.from.getTime()} className="group relative flex h-full flex-1 items-end justify-center">
-                    <span className="pointer-events-none absolute bottom-full mb-1 hidden whitespace-nowrap rounded-md bg-brand-900 px-2 py-1 text-[11px] font-semibold text-white shadow-lg group-hover:block">
-                      {w.count} item{w.count === 1 ? "" : "s"} · {shortDate(w.from)}
-                    </span>
-                    {w.current && w.count > 0 && (
-                      <span className="absolute text-xs font-bold tabular-nums text-brand-900" style={{ bottom: `calc(${(w.count / peak) * 100}% + 4px)` }}>
-                        {w.count}
-                      </span>
-                    )}
-                    <div
-                      className={`w-full max-w-10 rounded-t-[4px] transition-colors ${w.current ? "bg-brand-700" : "bg-brand-200 group-hover:bg-brand-500"}`}
-                      style={{ height: `${Math.max(w.count ? 3 : 0, (w.count / peak) * 100)}%` }}
-                    />
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 flex gap-3 sm:gap-5">
-                {weeks.map((w) => (
-                  <p key={w.from.getTime()} className={`flex-1 text-center text-[11px] ${w.current ? "font-bold text-brand-900" : "text-brand-900/50"}`}>
-                    {w.current ? "This week" : shortDate(w.from)}
-                  </p>
-                ))}
-              </div>
+              ))}
             </div>
-          )}
-        </Card>
+            <div className="mt-2 flex gap-2 sm:gap-5">
+              {weeks.map((w) => (
+                <p key={w.from.getTime()} className={`flex-1 text-center text-[11px] leading-tight ${w.current ? "font-bold text-brand-900" : "text-brand-900/50"}`}>
+                  {w.current ? "This week" : shortDate(w.from)}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+      </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader icon={Layers} title="This week by type" subtitle={`${thisWeek.length} item${thisWeek.length === 1 ? "" : "s"} logged`} />
-          {byType.length === 0 ? (
-            <EmptyState icon={Layers} title="Nothing logged yet" text="Items we collect this week will be grouped here." />
-          ) : (
-            <ul className="space-y-3.5 p-5 sm:p-6">
+      <Card>
+        <CardHeader
+          icon={Shirt}
+          title="Logged this week"
+          subtitle={thisWeek.length ? `${thisWeek.length} item${thisWeek.length === 1 ? "" : "s"} · tap one to see its progress` : "Nothing logged yet"}
+        />
+        {thisWeek.length === 0 ? (
+          <>
+            <EmptyState icon={Shirt} title="No items this week" text="Book a pickup and your items will appear here once we log them." />
+            <div className="-mt-4 flex justify-center pb-8">
+              <Link href="/pickups" className={primaryBtn}>
+                Book a pickup
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <ul aria-label="This week by type" className="flex flex-wrap gap-2 border-b border-brand-900/[0.06] px-5 py-4 sm:px-6">
               {byType.map(([type, n]) => (
-                <li key={type}>
-                  <div className="flex items-baseline justify-between text-sm">
-                    <span className="font-medium text-brand-900">{type}</span>
-                    <span className="font-bold tabular-nums text-brand-900">{n}</span>
-                  </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-brand-50">
-                    <div className="h-full rounded-full bg-brand-500" style={{ width: `${(n / typePeak) * 100}%` }} />
-                  </div>
+                <li key={type} className="inline-flex items-center gap-2 rounded-full bg-brand-50 py-1 pl-3 pr-1 text-sm font-medium text-brand-900">
+                  {type}
+                  <span className="grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-xs font-bold tabular-nums">{n}</span>
                 </li>
               ))}
             </ul>
-          )}
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader icon={Shirt} title="Logged this week" subtitle="Tap an item to see its progress" />
-        {itemsLoading ? (
-          <div className="space-y-3 p-5 sm:p-6">
-            <Skeleton className="h-14" />
-            <Skeleton className="h-14" />
-          </div>
-        ) : thisWeek.length === 0 ? (
-          <EmptyState icon={Shirt} title="No items this week" text="Book a pickup and your items will appear here once we log them." />
-        ) : (
-          <ul className="divide-y divide-brand-900/[0.06]">
-            {thisWeek.map((i) => (
-              <ItemRow key={i.id} item={i} />
-            ))}
-          </ul>
+            <ul className="divide-y divide-brand-900/[0.06]">
+              {thisWeek.map((i) => (
+                <ItemRow key={i.id} item={i} />
+              ))}
+            </ul>
+          </>
         )}
       </Card>
     </>

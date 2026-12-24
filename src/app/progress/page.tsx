@@ -7,16 +7,16 @@ import { ArrowRight, Droplets, Inbox, PackageCheck, Shirt, Truck, Wind } from "l
 import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
 import { ItemRow } from "@/components/MyClothes";
 import { useAuth } from "@/components/AuthProvider";
-import { Card, CardHeader, EmptyState, Skeleton, segBtn } from "@/components/dashboard/ui";
+import { Card, CardHeader, EmptyState, Skeleton, primaryBtn } from "@/components/dashboard/ui";
 import { useMyItems } from "@/lib/hooks";
 import { ITEM_STATUSES, type ItemStatus } from "@/lib/items";
 
-const STAGES: { key: ItemStatus; icon: LucideIcon; blurb: string }[] = [
-  { key: "received", icon: Inbox, blurb: "Tagged and checked in" },
-  { key: "washing", icon: Droplets, blurb: "In the wash" },
-  { key: "drying", icon: Wind, blurb: "Drying and ironing" },
-  { key: "ready", icon: PackageCheck, blurb: "Clean and packed" },
-  { key: "out_for_delivery", icon: Truck, blurb: "On the way to you" },
+const STAGES: { key: ItemStatus; short: string; icon: LucideIcon; blurb: string }[] = [
+  { key: "received", short: "Received", icon: Inbox, blurb: "Tagged and checked in" },
+  { key: "washing", short: "Washing", icon: Droplets, blurb: "In the wash" },
+  { key: "drying", short: "Drying", icon: Wind, blurb: "Drying and ironing" },
+  { key: "ready", short: "Ready", icon: PackageCheck, blurb: "Clean and packed" },
+  { key: "out_for_delivery", short: "Delivery", icon: Truck, blurb: "On the way to you" },
 ];
 const label = (k: ItemStatus) => ITEM_STATUSES.find((s) => s.key === k)!.label;
 
@@ -56,49 +56,48 @@ function Content() {
           {cleaning} being cleaned · {ready} ready or on the way · {delivered} delivered
         </p>
 
-        {/* Stage pipeline */}
-        <ol className="mt-7 grid grid-cols-5 gap-1.5 sm:gap-3">
-          {STAGES.map((s) => {
+        {/* Stage pipeline, which doubles as the filter */}
+        <ol className="mt-7 grid grid-cols-5">
+          {STAGES.map((s, idx) => {
             const n = count(s.key);
             const active = stage === s.key;
             return (
-              <li key={s.key}>
+              <li key={s.key} className="relative">
+                {idx > 0 && <span aria-hidden className="absolute right-1/2 top-[1.875rem] h-0.5 w-full bg-white/15" />}
                 <button
                   onClick={() => setStage(active ? "all" : s.key)}
                   aria-pressed={active}
-                  className={`group flex w-full flex-col items-center gap-2 rounded-2xl px-1 py-3 text-center transition sm:px-2 ${
-                    active ? "bg-white text-brand-900" : "bg-white/[0.07] hover:bg-white/[0.14]"
+                  aria-label={`${label(s.key)}: ${n}`}
+                  className={`relative flex w-full flex-col items-center gap-1.5 rounded-2xl py-2 text-center transition ${
+                    active ? "bg-white/15" : "hover:bg-white/[0.08]"
                   }`}
                 >
                   <span
-                    className={`grid h-9 w-9 place-items-center rounded-full sm:h-10 sm:w-10 ${
-                      active ? "bg-brand-700 text-white" : n > 0 ? "bg-leaf-400 text-brand-900" : "bg-white/10 text-white/50"
+                    className={`grid h-11 w-11 place-items-center rounded-full ${
+                      active ? "bg-white text-brand-900" : n > 0 ? "bg-leaf-400 text-brand-900" : "bg-brand-800 text-white/50 ring-1 ring-inset ring-white/15"
                     }`}
                   >
-                    <s.icon size={17} />
+                    <s.icon size={18} />
                   </span>
-                  <span className="text-xl font-extrabold tabular-nums leading-none sm:text-2xl">{n}</span>
-                  <span className={`hidden text-[11px] font-semibold leading-tight sm:block ${active ? "text-brand-900/60" : "text-white/60"}`}>
-                    {label(s.key)}
-                  </span>
+                  <span className={`text-lg font-extrabold tabular-nums leading-none sm:text-2xl ${n || active ? "" : "text-white/40"}`}>{n}</span>
+                  <span className="text-[10px] font-semibold leading-tight text-white/65 sm:text-xs">{s.short}</span>
                 </button>
               </li>
             );
           })}
         </ol>
-        <p className="mt-3 text-center text-[11px] text-white/45 sm:hidden">Tap a stage to filter</p>
       </HeroPanel>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        <button onClick={() => setStage("all")} className={segBtn(stage === "all")}>
-          All stages <span className="tabular-nums opacity-70">{open.length}</span>
-        </button>
-        {STAGES.map((s) => (
-          <button key={s.key} onClick={() => setStage(s.key)} className={segBtn(stage === s.key)}>
-            {label(s.key)} <span className="tabular-nums opacity-70">{count(s.key)}</span>
+      {stage !== "all" && (
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <p className="text-brand-900/60">
+            Showing <span className="font-semibold text-brand-900">{label(stage)}</span>
+          </p>
+          <button onClick={() => setStage("all")} className="font-semibold text-brand-700 hover:text-brand-800">
+            Show all stages
           </button>
-        ))}
-      </div>
+        </div>
+      )}
 
       {groups.length === 0 ? (
         <Card>
@@ -107,6 +106,13 @@ function Content() {
             title={stage === "all" ? "Nothing in progress" : `No items at ${label(stage)}`}
             text={stage === "all" ? "Book a pickup and you can follow every item here, stage by stage." : "Choose another stage to see where your items are."}
           />
+          {stage === "all" && (
+            <div className="-mt-4 flex justify-center pb-8">
+              <Link href="/pickups" className={primaryBtn}>
+                Book a pickup
+              </Link>
+            </div>
+          )}
         </Card>
       ) : (
         groups.map((g) => (

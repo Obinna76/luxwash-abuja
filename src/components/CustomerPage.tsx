@@ -26,14 +26,3 @@ export function HeroPanel({ children }: { children: ReactNode }) {
     </section>
   );
 }
-
-/** Small label/value fact used inside cards. */
-export function Fact({ label, value, tone }: { label: string; value: ReactNode; tone?: "amber" | "red" }) {
-  const c = tone === "amber" ? "text-amber-700" : tone === "red" ? "text-red-600" : "text-brand-900";
-  return (
-    <div className="bg-white p-4">
-      <dt className="text-xs font-medium text-brand-900/50">{label}</dt>
-      <dd className={`mt-1 text-sm font-bold tabular-nums ${c}`}>{value}</dd>
-    </div>
-  );
-}

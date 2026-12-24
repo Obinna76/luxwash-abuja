@@ -36,7 +36,16 @@ function CopyButton({ value }: { value: string }) {
 }
 
 /** `payable` is the subscription that currently needs a payment (new plan or renewal), if any. */
-export function PaymentSection({ uid, payable }: { uid: string; payable: Subscription | null }) {
+export function PaymentSection({
+  uid,
+  payable,
+  showHistory = true,
+}: {
+  uid: string;
+  payable: Subscription | null;
+  /** The plan page shows its own full history, so it hides this short one. */
+  showHistory?: boolean;
+}) {
   const { data: payments } = useMyPayments(uid);
   const [reference, setReference] = useState("");
   const [busy, setBusy] = useState(false);
@@ -72,10 +81,14 @@ export function PaymentSection({ uid, payable }: { uid: string; payable: Subscri
 
   return (
     <Card id="payments">
-      <CardHeader icon={Wallet} title="Payments" subtitle="Bank transfer details and history" />
+      <CardHeader
+        icon={Wallet}
+        title={showHistory ? "Payments" : "Payment due"}
+        subtitle={showHistory ? "Bank transfer details and history" : "Pay by bank transfer, then let us know"}
+      />
 
       {payable && (
-        <div className="border-b border-brand-900/[0.06] p-5 sm:p-6">
+        <div className={`p-5 sm:p-6 ${showHistory ? "border-b border-brand-900/[0.06]" : ""}`}>
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-semibold text-brand-900">
               {kind === "new" ? "Activate" : "Renew"} {payable.plan_name}
@@ -148,7 +161,7 @@ export function PaymentSection({ uid, payable }: { uid: string; payable: Subscri
         </div>
       )}
 
-      {payments.length > 0 ? (
+      {!showHistory ? null : payments.length > 0 ? (
         <ul className="divide-y divide-brand-900/[0.06]">
           {payments.slice(0, 6).map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
