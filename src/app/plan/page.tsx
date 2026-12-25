@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeftRight, CalendarDays, CheckCircle2, Clock, History, Info, Receipt, Shirt, Sparkles, Truck, X } from "lucide-react";
 import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
+import { HeroToggle, PromoImageCard } from "@/components/PromoImageCard";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PlanPicker } from "@/components/PlanPicker";
 import { useAuth } from "@/components/AuthProvider";
-import { Badge, Card, CardHeader, EmptyState, Skeleton, primaryBtn, secondaryBtn, type BadgeTone } from "@/components/dashboard/ui";
+import { Badge, Card, CardHeader, EmptyState, Skeleton, secondaryBtn, type BadgeTone } from "@/components/dashboard/ui";
 import { paymentStatusLabel, type PaymentStatus } from "@/lib/payments";
 import { naira } from "@/lib/site";
 import { fmtDate, periodProgress, renewalDue, statusLabel, type SubStatus } from "@/lib/subscriptions";
@@ -57,49 +58,80 @@ function Content() {
   const renew = renewalDue(current);
   const history = subs.filter((s) => s.id !== current.id);
 
+  const status = (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ring-white/20 backdrop-blur">
+      <span className={`h-1.5 w-1.5 rounded-full ${current.status === "active" ? "bg-leaf-400" : "bg-amber-300"}`} />
+      {statusLabel[current.status]}
+    </span>
+  );
+  const price = (
+    <p className="text-sm text-white/75">
+      <span className="text-base font-bold text-white">{naira(current.price)}</span> / month
+    </p>
+  );
+  const included = (
+    <ul className="grid gap-2 text-xs text-white/80 sm:grid-cols-2">
+      {[{ icon: Shirt, text: `${current.min_items}–${current.max_items} items a week` }, ...PERKS].map((p) => (
+        <li key={p.text} className="flex items-center gap-2">
+          <p.icon size={14} className="shrink-0 text-leaf-400" /> {p.text}
+        </li>
+      ))}
+    </ul>
+  );
+  const billing = period && current.status !== "pending" && (
+    <div>
+      <div className="flex items-baseline justify-between text-xs">
+        <span className="text-white/70">Billing period</span>
+        <span className="font-semibold">
+          {period.daysLeft} day{period.daysLeft === 1 ? "" : "s"} left
+        </span>
+      </div>
+      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={period.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Billing period used">
+        <div className={`h-full rounded-full ${renew ? "bg-amber-300" : "bg-leaf-400"}`} style={{ width: `${period.pct}%` }} />
+      </div>
+      <div className="mt-1.5 flex justify-between gap-3 text-[11px] text-white/75">
+        <span>Started {fmtDate(current.start_date)}</span>
+        <span className={renew ? "font-semibold text-amber-300" : ""}>Renews {fmtDate(current.end_date)}</span>
+      </div>
+    </div>
+  );
+
   return (
     <>
-      <HeroPanel>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-white/60">Current plan</p>
-            <h2 className="mt-1 text-4xl font-extrabold tracking-tight sm:text-5xl">{current.plan_name}</h2>
-            <p className="mt-2 text-white/75">
-              <span className="text-xl font-bold text-white">{naira(current.price)}</span> / month
+      <PromoImageCard
+        placement="show_on_plan"
+        toggleLabel="Plan details"
+        footer={billing}
+        badge={
+          <>
+            <p className="text-[11px] font-semibold text-white/80 sm:text-sm">Current plan</p>
+            <h2 className="truncate text-xl font-extrabold leading-tight tracking-tight sm:text-3xl">{current.plan_name}</h2>
+            <p className="whitespace-nowrap text-[11px] text-white/80 sm:text-sm">
+              <span className="font-bold text-white">{naira(current.price)}</span> / month
             </p>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-white/20 backdrop-blur">
-            <span className={`h-1.5 w-1.5 rounded-full ${current.status === "active" ? "bg-leaf-400" : "bg-amber-300"}`} />
-            {statusLabel[current.status]}
-          </span>
+          </>
+        }
+        fallback={
+          <HeroPanel compact>
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-white/60">Current plan</p>
+                <h2 className="my-0.5 text-2xl font-extrabold tracking-tight sm:text-3xl">{current.plan_name}</h2>
+                {price}
+              </div>
+              {status}
+            </div>
+            <HeroToggle label="What's included">{included}</HeroToggle>
+            {billing && <div className="mt-3 border-t border-white/10 pt-3">{billing}</div>}
+          </HeroPanel>
+        }
+      >
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <p className="text-xs text-white/75">Status</p>
+          {status}
         </div>
-
-        <ul className="mt-6 grid gap-2.5 border-t border-white/10 pt-5 text-sm text-white/80 sm:grid-cols-2">
-          {[{ icon: Shirt, text: `${current.min_items}–${current.max_items} items a week` }, ...PERKS].map((p) => (
-            <li key={p.text} className="flex items-center gap-2.5">
-              <p.icon size={16} className="shrink-0 text-leaf-400" /> {p.text}
-            </li>
-          ))}
-        </ul>
-
-        {period && current.status !== "pending" && (
-          <div className="mt-7">
-            <div className="flex items-baseline justify-between text-sm">
-              <span className="text-white/70">Billing period</span>
-              <span className="font-semibold">
-                {period.daysLeft} day{period.daysLeft === 1 ? "" : "s"} left
-              </span>
-            </div>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuenow={period.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Billing period used">
-              <div className={`h-full rounded-full ${renew ? "bg-amber-300" : "bg-leaf-400"}`} style={{ width: `${period.pct}%` }} />
-            </div>
-            <div className="mt-2 flex justify-between gap-3 text-xs text-white/55">
-              <span>Started {fmtDate(current.start_date)}</span>
-              <span className={renew ? "font-semibold text-amber-300" : ""}>Renews {fmtDate(current.end_date)}</span>
-            </div>
-          </div>
-        )}
-      </HeroPanel>
+        {included}
+      </PromoImageCard>
 
       {waiting && (
         <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-white p-4 text-sm shadow-card sm:p-5">
@@ -125,7 +157,10 @@ function Content() {
                 <X size={16} /> <span className="hidden sm:inline">Cancel</span>
               </button>
             ) : (
-              <button onClick={() => setChoosing(true)} className={primaryBtn}>
+              <button
+                onClick={() => setChoosing(true)}
+                className="shrink-0 whitespace-nowrap rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20"
+              >
                 Compare plans
               </button>
             ))

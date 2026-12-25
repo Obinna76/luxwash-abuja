@@ -66,7 +66,7 @@ function NextStep({ tone, icon: Icon, title, text, href, cta }: {
       {href && cta && (
         <a
           href={href}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-800"
+          className="whitespace-nowrap inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-800"
         >
           {cta} <ArrowRight size={16} />
         </a>

@@ -41,7 +41,7 @@ export function Contact() {
               href={whatsappLink("Hello Lux-Wash, I would like to start a laundry subscription.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-leaf-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-leaf-600 sm:w-auto"
+              className="whitespace-nowrap mt-8 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-leaf-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-leaf-600 sm:w-auto"
             >
               <MessageCircle size={18} /> Chat on WhatsApp
             </a>

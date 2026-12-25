@@ -69,7 +69,7 @@ function Content() {
             <button
               onClick={logout}
               disabled={leaving}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+              className="whitespace-nowrap inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-60"
             >
               {leaving ? <Loader2 size={16} className="animate-spin" /> : <LogOut size={16} />} Log out
             </button>

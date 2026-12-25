@@ -18,7 +18,7 @@ export function BottomNav() {
         </div>
         <Link
           href="/signup"
-          className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
+          className="whitespace-nowrap inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
         >
           Get started <ArrowRight size={16} />
         </Link>

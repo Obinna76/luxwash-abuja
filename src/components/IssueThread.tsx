@@ -87,11 +87,11 @@ export function IssueThread({ issue, staff }: { issue: Issue; staff: boolean }) 
       {staff && (
         <div className="flex flex-wrap items-center gap-2 border-t border-brand-900/[0.06] pt-4">
           {open ? (
-            <button onClick={() => setStatus("resolved")} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-leaf-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            <button onClick={() => setStatus("resolved")} disabled={busy} className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg bg-leaf-500 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
               <CheckCircle2 size={15} /> Mark resolved
             </button>
           ) : (
-            <button onClick={() => setStatus("open")} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-700 ring-1 ring-inset ring-brand-900/10 disabled:opacity-50">
+            <button onClick={() => setStatus("open")} disabled={busy} className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-900/10 disabled:opacity-50">
               <RotateCcw size={15} /> Reopen
             </button>
           )}

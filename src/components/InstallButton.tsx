@@ -27,7 +27,7 @@ function needsIosSteps() {
  * add the site to the Home Screen. Hidden everywhere else, and once the app is already installed.
  */
 export function InstallButton({
-  className = "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-brand-900/70 transition hover:bg-brand-50 hover:text-brand-900",
+  className = "whitespace-nowrap inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-brand-900/70 transition hover:bg-brand-50 hover:text-brand-900",
 }: {
   className?: string;
 }) {
@@ -119,7 +119,7 @@ export function InstallButton({
             <button
               type="button"
               onClick={() => setShowSteps(false)}
-              className="mt-6 w-full rounded-xl bg-brand-900 py-3 text-sm font-semibold text-white"
+              className="whitespace-nowrap mt-6 w-full rounded-xl bg-brand-900 py-2 text-xs font-semibold text-white"
             >
               Got it
             </button>

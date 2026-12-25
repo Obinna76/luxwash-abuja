@@ -277,7 +277,7 @@ export function AdminIntake({ initialSearch = "" }: { initialSearch?: string }) 
           <button
             onClick={submit}
             disabled={busy || !sub || total < 1 || tooMany}
-            className="mt-5 w-full rounded-lg bg-brand-700 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-brand-800 transition hover:bg-brand-800 disabled:opacity-50"
+            className="whitespace-nowrap mt-5 w-full rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800 transition hover:bg-brand-800 disabled:opacity-50"
           >
             {busy ? "Saving…" : "Log items & generate tags"}
           </button>

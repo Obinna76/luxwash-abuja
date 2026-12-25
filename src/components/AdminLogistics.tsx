@@ -81,18 +81,18 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                   href={whatsappTo(p.customer_phone, `Hello ${p.customer_name}, this is Lux-Wash. We will pick up your laundry on ${fmtDate(p.requested_date)}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-leaf-50 px-3 py-1.5 text-xs font-bold text-leaf-600"
+                  className="whitespace-nowrap inline-flex items-center gap-1 rounded-lg bg-leaf-50 px-3 py-1.5 text-xs font-bold text-leaf-600"
                 >
                   <MessageCircle size={12} /> WhatsApp
                 </a>
               )}
-              <button onClick={() => onLogItems(p.customer_name ?? "")} className="rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-800">
+              <button onClick={() => onLogItems(p.customer_name ?? "")} className="whitespace-nowrap rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-800">
                 Log items
               </button>
               <button
                 disabled={busy === p.id}
                 onClick={() => run(p.id, () => updateDoc(doc(getDb(), "pickups", p.id), { status: "cancelled" }))}
-                className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50"
+                className="whitespace-nowrap rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -159,7 +159,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                           href={whatsappTo(c.phone, `Hello ${d.name}, your Lux-Wash laundry (${d.ready.length + d.out.length} items) is ${d.out.length ? "on the way" : "ready for delivery"}.`)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-leaf-50 px-4 py-2 text-xs font-bold text-leaf-600"
+                          className="whitespace-nowrap inline-flex items-center justify-center gap-1.5 rounded-lg bg-leaf-50 px-3 py-2 text-xs font-bold text-leaf-600"
                         >
                           <MessageCircle size={14} /> WhatsApp customer
                         </a>
@@ -168,7 +168,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                         <button
                           disabled={busy === d.id}
                           onClick={() => run(d.id, () => updateItemStatuses(d.ready, "out_for_delivery", "", actor))}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-800 disabled:opacity-50"
+                          className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800 disabled:opacity-50"
                         >
                           <Truck size={14} /> Out for delivery ({d.ready.length})
                         </button>
@@ -177,7 +177,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
                         <button
                           disabled={busy === d.id}
                           onClick={() => run(d.id, () => updateItemStatuses(d.out, "delivered", "", actor))}
-                          className="rounded-lg bg-leaf-500 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                          className="whitespace-nowrap rounded-lg bg-leaf-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-50"
                         >
                           Mark delivered ({d.out.length})
                         </button>

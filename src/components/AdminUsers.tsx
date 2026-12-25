@@ -58,7 +58,7 @@ function CreateUser({ onDone }: { onDone: (msg: string) => void }) {
         <option value="admin">Admin (staff)</option>
       </select>
       {error && <p role="alert" className="text-sm font-semibold text-red-600 sm:col-span-2">{error}</p>}
-      <button disabled={busy} className="rounded-lg bg-brand-700 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-800 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
+      <button disabled={busy} className="whitespace-nowrap rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800 disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
         {busy ? "Creating…" : "Create user"}
       </button>
     </form>
@@ -115,7 +115,7 @@ export function AdminUsers() {
             <button
               key={r}
               onClick={() => setRoleFilter(r)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition capitalize ${roleFilter === r ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"}`}
+              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition capitalize ${roleFilter === r ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"}`}
             >
               {r}
             </button>
@@ -200,7 +200,7 @@ export function AdminUsers() {
                           <button
                             disabled={busy === `reset-${u.email}`}
                             onClick={() => resetLink(u.email)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 disabled:opacity-50"
+                            className="whitespace-nowrap inline-flex items-center gap-1 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-bold text-brand-700 disabled:opacity-50"
                           >
                             <KeyRound size={13} /> Reset password
                           </button>
@@ -210,7 +210,7 @@ export function AdminUsers() {
                               onClick={() =>
                                 act(u.id, { action: "setDisabled", uid: u.id, disabled: !u.disabled }, `${u.name} ${u.disabled ? "enabled" : "disabled"}.`)
                               }
-                              className={`rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${u.disabled ? "bg-leaf-50 text-leaf-600" : "bg-red-50 text-red-700"}`}
+                              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50 ${u.disabled ? "bg-leaf-50 text-leaf-600" : "bg-red-50 text-red-700"}`}
                             >
                               {u.disabled ? "Enable" : "Disable"}
                             </button>

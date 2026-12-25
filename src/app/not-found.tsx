@@ -9,7 +9,7 @@ export default function NotFound() {
         <p className="text-6xl font-extrabold text-brand-700">404</p>
         <h1 className="mt-2 text-xl font-extrabold text-brand-900">This page could not be found</h1>
         <p className="mt-1 text-sm text-brand-900/60">The link may be old or mistyped.</p>
-        <Link href="/" className="mt-6 inline-block rounded-full bg-brand-700 px-6 py-3 text-sm font-bold text-white">
+        <Link href="/" className="whitespace-nowrap mt-6 inline-block rounded-full bg-brand-700 px-4 py-2.5 text-sm font-bold text-white">
           Back to home
         </Link>
       </div>

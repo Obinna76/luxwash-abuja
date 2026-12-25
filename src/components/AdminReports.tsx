@@ -68,7 +68,7 @@ function Finance() {
     <button
       key={k}
       onClick={() => setG(k)}
-      className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${g === k ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"}`}
+      className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${g === k ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"}`}
     >
       {label}
     </button>

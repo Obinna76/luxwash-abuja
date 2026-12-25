@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Gift, Share2, UserRound, Users } from "lucide-react";
-import { CustomerPage } from "@/components/CustomerPage";
-import { ReferralCard } from "@/components/ReferralCard";
+import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
+import { HeroToggle, PromoImageCard } from "@/components/PromoImageCard";
 import { useAuth } from "@/components/AuthProvider";
 import { Badge, Card, CardHeader, EmptyState, Skeleton, primaryBtn, secondaryBtn } from "@/components/dashboard/ui";
 import { FREE_PER_REFERRAL, type ReferralSummary } from "@/lib/referrals";
@@ -76,12 +76,34 @@ function Content() {
     { label: "Clothes used", value: data.used },
   ];
 
+  const howItWorks = (
+    <p className="text-sm leading-relaxed text-white/75">
+      Get {FREE_PER_REFERRAL} free clothes each time a friend signs up with your link and pays for their first plan. They&apos;re used
+      automatically when you go over your weekly limit, and they never expire.
+    </p>
+  );
+
   return (
     <>
-      <ReferralCard balance={data.balance}>
-        Get {FREE_PER_REFERRAL} free clothes each time a friend signs up with your link and pays for their first plan. They&apos;re used
-        automatically when you go over your weekly limit, and they never expire.
-      </ReferralCard>
+      <PromoImageCard
+        placement="show_on_referrals"
+        toggleLabel="How it works"
+        badge={
+          <>
+            <p className="text-[11px] font-semibold text-white/80 sm:text-sm">Free clothes left</p>
+            <p className="text-2xl font-extrabold leading-none tabular-nums tracking-tight sm:mt-1 sm:text-5xl">{data.balance}</p>
+          </>
+        }
+        fallback={
+          <HeroPanel>
+            <p className="text-sm font-medium text-white/60">Free clothes left</p>
+            <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{data.balance}</p>
+            <HeroToggle label="How it works">{howItWorks}</HeroToggle>
+          </HeroPanel>
+        }
+      >
+        {howItWorks}
+      </PromoImageCard>
 
       <Card>
         <CardHeader icon={Share2} title="Invite a friend" subtitle="Share your link or give them your code" />

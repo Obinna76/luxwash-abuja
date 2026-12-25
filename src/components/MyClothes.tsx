@@ -141,7 +141,7 @@ export function MyClothes({ uid }: { uid: string }) {
               role="tab"
               aria-selected={filter === t.key}
               onClick={() => setFilter(t.key)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+              className={`whitespace-nowrap inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 filter === t.key ? "bg-brand-700 text-white" : "text-brand-900/65 hover:bg-brand-50 hover:text-brand-900"
               }`}
             >

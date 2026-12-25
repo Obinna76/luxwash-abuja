@@ -55,7 +55,7 @@ export function Plans() {
                 <div className="mt-auto pt-8">
                   <Link
                     href="/signup"
-                    className={`flex items-center justify-center rounded-lg px-6 py-3 text-sm font-semibold transition ${
+                    className={`whitespace-nowrap flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
                       featured
                         ? "bg-brand-700 text-white shadow-sm hover:bg-brand-800"
                         : "border border-brand-900/10 bg-white text-brand-900 hover:bg-brand-50"

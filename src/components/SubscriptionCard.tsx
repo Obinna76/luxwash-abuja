@@ -77,7 +77,7 @@ export function SubscriptionCard({ sub, onUpgrade }: { sub: Subscription; onUpgr
             {onUpgrade && (
               <button
                 onClick={onUpgrade}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
+                className="whitespace-nowrap rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-red-700"
               >
                 Upgrade plan
               </button>
@@ -100,7 +100,7 @@ export function SubscriptionCard({ sub, onUpgrade }: { sub: Subscription; onUpgr
           )}
           <Link
             href="/plan?change=1"
-            className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20"
+            className="whitespace-nowrap ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20"
           >
             Change plan <ArrowRight size={14} />
           </Link>

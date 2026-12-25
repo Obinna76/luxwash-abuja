@@ -411,7 +411,7 @@ export function AdminItems() {
               key={v}
               onClick={() => setView(v)}
               aria-pressed={view === v}
-              className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-semibold transition ${
+              className={`whitespace-nowrap inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
                 view === v ? "bg-brand-700 text-white" : "text-brand-900/65 hover:bg-brand-50"
               }`}
             >
@@ -607,7 +607,7 @@ export function AdminItems() {
               <button onClick={() => setConfirm(null)} className={secondaryBtn}>
                 Cancel
               </button>
-              <button onClick={() => execute(confirm)} className="inline-flex items-center rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+              <button onClick={() => execute(confirm)} className="whitespace-nowrap inline-flex items-center rounded-lg bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700">
                 Move back
               </button>
             </div>

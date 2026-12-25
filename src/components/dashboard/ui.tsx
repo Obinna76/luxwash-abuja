@@ -69,10 +69,10 @@ export const inputClass =
 export const labelClass = "block text-sm font-semibold text-brand-900/80";
 
 export const primaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap [&_svg]:size-3.5 rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const secondaryBtn =
-  "inline-flex items-center justify-center gap-2 rounded-lg border border-brand-900/10 bg-white px-4 py-2 text-sm font-semibold text-brand-900 transition hover:bg-brand-50 disabled:opacity-60";
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap [&_svg]:size-3.5 rounded-lg border border-brand-900/10 bg-white px-3 py-2 text-xs font-semibold text-brand-900 transition hover:bg-brand-50 disabled:opacity-60";
 
 export function EmptyState({ icon: Icon, title, text }: { icon: LucideIcon; title: string; text: string }) {
   return (
@@ -88,7 +88,7 @@ export function EmptyState({ icon: Icon, title, text }: { icon: LucideIcon; titl
 
 /** Segmented filter button (used for tabs/filters inside cards). */
 export const segBtn = (active: boolean) =>
-  `inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
+  `whitespace-nowrap inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
     active ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"
   }`;
 

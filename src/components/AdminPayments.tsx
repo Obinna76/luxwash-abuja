@@ -84,10 +84,10 @@ export function AdminPayments() {
                     <div className="text-right">
                       <p className="text-xl font-extrabold tracking-tight text-brand-900">{naira(p.amount)}</p>
                       <div className="mt-2 flex justify-end gap-2">
-                        <button disabled={busy === p.id} onClick={() => call(p.id, { action: "confirm", paymentId: p.id })} className="rounded-lg bg-leaf-500 px-4 py-1.5 text-xs font-bold text-white disabled:opacity-50">
+                        <button disabled={busy === p.id} onClick={() => call(p.id, { action: "confirm", paymentId: p.id })} className="whitespace-nowrap rounded-lg bg-leaf-500 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50">
                           {busy === p.id ? "Working…" : "Confirm"}
                         </button>
-                        <button disabled={busy === p.id} onClick={() => reject(p.id)} className="rounded-lg bg-red-50 px-4 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50">
+                        <button disabled={busy === p.id} onClick={() => reject(p.id)} className="whitespace-nowrap rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 disabled:opacity-50">
                           Reject
                         </button>
                       </div>
@@ -138,7 +138,7 @@ export function AdminPayments() {
           <option value="cash">Cash</option>
         </select>
         <input className={field} placeholder="Reference (optional)" value={rec.reference} onChange={(e) => setRec({ ...rec, reference: e.target.value })} />
-        <button disabled={busy === "record"} className="w-full rounded-lg bg-brand-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-800 disabled:opacity-60">
+        <button disabled={busy === "record"} className="whitespace-nowrap w-full rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800 disabled:opacity-60">
           {busy === "record" ? "Saving…" : "Record & confirm"}
         </button>
         {msg && <p className="text-sm font-semibold text-leaf-600">{msg}</p>}

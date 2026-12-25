@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { collection, doc } from "firebase/firestore";
-import { Gift, ImagePlus, Loader2, Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
+import { Gift, ImagePlus, Loader2, Megaphone, Pencil, Plus, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 import { ACCEPTED_IMAGE_TYPES, checkImage, transformed, uploadImage } from "@/lib/cloudinary";
 import { getDb, getFirebaseAuth } from "@/lib/firebase";
 import {
@@ -13,6 +13,7 @@ import {
   promotionState,
   type Promotion,
   type PromotionFields,
+  type PromotionPlacement,
   type PromotionState,
   type PromotionStatus,
 } from "@/lib/promotions";
@@ -35,7 +36,14 @@ const EMPTY: PromotionFields = {
   end_date: "",
   status: "draft",
   show_on_referrals: false,
+  show_on_plan: false,
 };
+
+/** Pages whose top card can use a promotion's image. */
+const PLACEMENTS: { key: PromotionPlacement; page: string; card: string; icon: LucideIcon }[] = [
+  { key: "show_on_referrals", page: "Refer & earn page", card: "referral card", icon: Gift },
+  { key: "show_on_plan", page: "My plan page", card: "plan card", icon: Sparkles },
+];
 
 /** Calls a promotions route as the signed-in admin, and throws the server's message on failure. */
 async function api(path: string, method = "GET", body?: object) {
@@ -145,21 +153,24 @@ function Editor({ promotion, onClose, onSaved }: { promotion: Promotion | null; 
               </button>
             )}
           </div>
-          <label className="mt-3 flex items-start gap-2.5 text-sm font-semibold text-brand-900">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-brand-700"
-              disabled={!preview}
-              checked={!!preview && f.show_on_referrals}
-              onChange={(e) => setF({ ...f, show_on_referrals: e.target.checked })}
-            />
-            <span>
-              Show this image on the Refer &amp; earn card
-              <span className="block text-xs font-normal text-brand-900/55">
-                Shows while the promotion is live. Tick more than one and the card scrolls through them.
-              </span>
-            </span>
-          </label>
+          <fieldset className="mt-4 space-y-2" disabled={!preview}>
+            <legend className={labelClass}>Show this image on</legend>
+            {PLACEMENTS.map(({ key, page }) => (
+              <label key={key} className="flex items-center gap-2.5 text-sm font-medium text-brand-900">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-brand-700"
+                  checked={!!preview && f[key]}
+                  onChange={(e) => setF({ ...f, [key]: e.target.checked })}
+                />
+                {page}
+              </label>
+            ))}
+            <p className="text-xs text-brand-900/55">
+              Shows while the promotion is live. Tick more than one promotion for a page and its card scrolls through them. Wide
+              3:1 images fit without being cropped.
+            </p>
+          </fieldset>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -286,26 +297,22 @@ export function AdminPromotions() {
                   <div className="flex items-center gap-2">
                     <p className="truncate text-sm font-semibold text-brand-900">{p.headline}</p>
                     <Badge tone={tone}>{text}</Badge>
-                    {p.image && p.show_on_referrals && <Badge tone="blue">Referral card</Badge>}
                   </div>
                   <p className="mt-0.5 text-xs text-brand-900/55">
                     {p.start_date || "No start date"} to {p.end_date || "no end date"}
+                    {p.image && PLACEMENTS.filter(({ key }) => p[key]).map(({ card }) => ` · On ${card}`)}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button onClick={() => setEditing(p)} disabled={!!busy} className={secondaryBtn}>
                     <Pencil size={15} /> Edit
                   </button>
-                  {p.image && (
-                    <button
-                      onClick={() => act(p.id, "PATCH", { show_on_referrals: !p.show_on_referrals })}
-                      disabled={!!busy}
-                      aria-pressed={p.show_on_referrals}
-                      className={secondaryBtn}
-                    >
-                      <Gift size={15} /> {p.show_on_referrals ? "Remove from referral card" : "Add to referral card"}
-                    </button>
-                  )}
+                  {p.image &&
+                    PLACEMENTS.map(({ key, card, icon: Icon }) => (
+                      <button key={key} onClick={() => act(p.id, "PATCH", { [key]: !p[key] })} disabled={!!busy} className={secondaryBtn}>
+                        <Icon size={15} /> {p[key] ? `Remove from ${card}` : `Add to ${card}`}
+                      </button>
+                    ))}
                   <button
                     onClick={() => act(p.id, "PATCH", { status: p.status === "published" ? "draft" : "published" })}
                     disabled={!!busy}

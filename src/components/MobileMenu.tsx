@@ -56,7 +56,7 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
               href={whatsappLink("Hello Lux-Wash, I would like to start a laundry subscription.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 flex items-center justify-center gap-2 rounded-lg border border-brand-900/10 px-4 py-3 text-sm font-semibold text-brand-900 transition hover:bg-brand-50"
+              className="whitespace-nowrap mt-3 flex items-center justify-center gap-2 rounded-lg border border-brand-900/10 px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-brand-50"
             >
               <MessageCircle size={16} /> Chat on WhatsApp
             </a>

@@ -52,7 +52,7 @@ export function AdminSubscriptions({ canEdit }: { canEdit: boolean }) {
       (!q || s.customer_name.toLowerCase().includes(q) || s.customer_email?.toLowerCase().includes(q)),
   );
   const countOf = (f: SubStatus | "all") => (f === "all" ? subs.length : subs.filter((s) => s.status === f).length);
-  const btn = "rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50";
+  const btn = "whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50";
 
   return (
     <section>
@@ -61,7 +61,7 @@ export function AdminSubscriptions({ canEdit }: { canEdit: boolean }) {
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition capitalize ${
+            className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition capitalize ${
               filter === f ? "bg-brand-700 text-white" : "bg-white text-brand-900/70 ring-1 ring-inset ring-brand-900/10 hover:bg-brand-50"
             }`}
           >

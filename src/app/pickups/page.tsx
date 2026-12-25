@@ -102,7 +102,7 @@ function Content() {
               </div>
               <button
                 onClick={() => cancel(open.id)}
-                className="shrink-0 rounded-lg px-4 py-2 text-sm font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/10"
+                className="whitespace-nowrap shrink-0 rounded-lg px-3 py-2 text-xs font-semibold text-white ring-1 ring-inset ring-white/25 transition hover:bg-white/10"
               >
                 Cancel request
               </button>

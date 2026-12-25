@@ -84,7 +84,7 @@ export function AuthShell({
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-brand-900/60 transition hover:bg-brand-50 hover:text-brand-900"
+            className="whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-brand-900/60 transition hover:bg-brand-50 hover:text-brand-900"
           >
             <ArrowLeft size={16} /> Home
           </Link>
@@ -157,7 +157,7 @@ export function SubmitButton({ busy, children }: { busy: boolean; children: Reac
     <button
       type="submit"
       disabled={busy}
-      className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-70"
+      className="whitespace-nowrap inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/25 disabled:cursor-not-allowed disabled:opacity-70"
     >
       {busy && <Loader2 size={16} className="animate-spin" />}
       {busy ? "Please wait…" : children}

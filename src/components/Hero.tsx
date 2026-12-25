@@ -42,7 +42,7 @@ export function Hero() {
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
               href="#plans"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-7 py-4 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-800"
+              className="whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-5 py-3 text-sm font-bold text-white shadow-lift transition hover:-translate-y-0.5 hover:bg-brand-800"
             >
               See plans &amp; pricing <ArrowRight size={16} />
             </a>
@@ -50,7 +50,7 @@ export function Hero() {
               href={whatsappLink("Hello Lux-Wash, I would like to start a laundry subscription.")}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-brand-900/10 bg-white px-7 py-4 text-sm font-bold text-brand-900 shadow-card transition hover:border-brand-200 hover:bg-brand-50"
+              className="whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-xl border border-brand-900/10 bg-white px-5 py-3 text-sm font-bold text-brand-900 shadow-card transition hover:border-brand-200 hover:bg-brand-50"
             >
               Chat on WhatsApp
             </a>

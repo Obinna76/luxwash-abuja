@@ -93,7 +93,7 @@ export function PlanPicker({ onDone, currentPlanId }: { onDone?: () => void; cur
               <button
                 onClick={() => choose(p.id)}
                 disabled={!!busy || isCurrent}
-                className={`mt-6 inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                className={`whitespace-nowrap mt-6 inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   p.popular
                     ? "bg-brand-700 text-white hover:bg-brand-800"
                     : "border border-brand-900/10 bg-white text-brand-900 hover:bg-brand-50"

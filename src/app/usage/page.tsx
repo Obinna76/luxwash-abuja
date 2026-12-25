@@ -118,7 +118,7 @@ function Content() {
           <p className="flex items-start gap-2 text-sm font-semibold text-red-700">
             <AlertTriangle size={18} className="mt-0.5 shrink-0" /> You&apos;ve gone over this week&apos;s allowance. A bigger plan gives you more room.
           </p>
-          <Link href="/plan" className="shrink-0 rounded-lg bg-red-600 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-red-700">
+          <Link href="/plan" className="whitespace-nowrap shrink-0 rounded-lg bg-red-600 px-3 py-2 text-center text-xs font-semibold text-white transition hover:bg-red-700">
             Upgrade plan
           </Link>
         </div>

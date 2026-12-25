@@ -14,13 +14,13 @@ export function SupportCard({ name }: { name?: string }) {
           href={whatsappLink(`Hello Lux-Wash${name ? `, this is ${name}` : ""}. I need some help.`)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-brand-900 transition hover:bg-brand-50"
+          className="whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-brand-900 transition hover:bg-brand-50"
         >
           <MessageCircle size={16} /> WhatsApp
         </a>
         <a
           href={`tel:${business.phoneTel}`}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
+          className="whitespace-nowrap inline-flex items-center justify-center gap-2 rounded-lg border border-white/25 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
         >
           <Phone size={16} /> {business.phoneDisplay}
         </a>

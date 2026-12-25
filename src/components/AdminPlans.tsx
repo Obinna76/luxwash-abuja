@@ -46,7 +46,7 @@ function PlanRow({ plan }: { plan: PlanDoc }) {
       <label className="flex items-center gap-2 pb-2 text-sm font-bold text-brand-900">
         <input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /> Available
       </label>
-      <button onClick={save} className="rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800">
+      <button onClick={save} className="whitespace-nowrap rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800">
         {state === "saving" ? "Saving…" : "Save"}
       </button>
       {state === "saved" && <span className="pb-2 text-sm font-semibold text-leaf-600">Saved</span>}
@@ -92,7 +92,7 @@ export function AdminPlans() {
         <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-6 shadow-card">
           <p className="font-bold text-brand-900">No plans yet.</p>
           <p className="mt-1 text-sm text-brand-900/60">Load Basic, Standard and Premium from the poster, then edit if needed.</p>
-          <button onClick={seed} disabled={seeding} className="mt-4 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-800 disabled:opacity-60">
+          <button onClick={seed} disabled={seeding} className="whitespace-nowrap mt-4 rounded-lg bg-brand-700 px-3 py-2 text-xs font-bold text-white transition hover:bg-brand-800 disabled:opacity-60">
             {seeding ? "Creating…" : "Load default plans"}
           </button>
           {error && <p className="mt-2 text-sm font-semibold text-red-600">{error}</p>}
