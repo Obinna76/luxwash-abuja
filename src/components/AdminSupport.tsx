@@ -19,9 +19,9 @@ export function AdminSupport() {
       <Card>
         <CardHeader icon={MessageSquare} title="Conversations" subtitle={`${threads.filter((t) => t.needs_reply).length} waiting for a reply`} />
         {loading ? (
-          <p className="px-5 py-4 text-sm text-brand-900/55 sm:px-6">Loading…</p>
+          <p className="px-4 py-3 text-sm text-brand-900/55 sm:px-5">Loading…</p>
         ) : ordered.length === 0 ? (
-          <p className="px-5 py-6 text-sm text-brand-900/55 sm:px-6">No support chats yet.</p>
+          <p className="px-4 py-6 text-sm text-brand-900/55 sm:px-5">No support chats yet.</p>
         ) : (
           <ul className="max-h-[560px] divide-y divide-brand-900/[0.06] overflow-y-auto">
             {ordered.map((t) => (
@@ -29,7 +29,7 @@ export function AdminSupport() {
                 <button
                   onClick={() => setSelectedId(t.id)}
                   aria-current={t.id === selectedId}
-                  className={`flex w-full items-start gap-3 px-5 py-3.5 text-left transition hover:bg-brand-50/40 sm:px-6 ${t.id === selectedId ? "bg-brand-50/60" : ""}`}
+                  className={`flex w-full items-start gap-3 px-4 py-3.5 text-left transition hover:bg-brand-50/40 sm:px-5 ${t.id === selectedId ? "bg-brand-50/60" : ""}`}
                 >
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-brand-900">{t.customer_name}</p>
@@ -47,12 +47,12 @@ export function AdminSupport() {
         {selected ? (
           <>
             <CardHeader icon={MessageSquare} title={selected.customer_name} subtitle="Support chat" />
-            <div className="p-5 sm:p-6">
+            <div className="p-4 sm:p-5">
               <SupportChat customerId={selected.id} customerName={selected.customer_name} staff />
             </div>
           </>
         ) : (
-          <p className="px-5 py-10 text-center text-sm text-brand-900/55 sm:px-6">Select a conversation to reply.</p>
+          <p className="px-4 py-10 text-center text-sm text-brand-900/55 sm:px-5">Select a conversation to reply.</p>
         )}
       </Card>
     </div>

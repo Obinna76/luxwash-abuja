@@ -29,7 +29,7 @@ function PlanRow({ plan }: { plan: PlanDoc }) {
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card">
+    <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card">
       <p className="w-full text-base font-bold text-brand-900 sm:w-28">{plan.name}</p>
       <label className="text-xs font-bold text-brand-900/60">
         Price (₦)

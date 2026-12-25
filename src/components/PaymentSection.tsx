@@ -88,7 +88,7 @@ export function PaymentSection({
       />
 
       {payable && (
-        <div className={`p-5 sm:p-6 ${showHistory ? "border-b border-brand-900/[0.06]" : ""}`}>
+        <div className={`p-4 sm:p-5 ${showHistory ? "border-b border-brand-900/[0.06]" : ""}`}>
           <div className="flex items-baseline justify-between gap-3">
             <p className="text-sm font-semibold text-brand-900">
               {kind === "new" ? "Activate" : "Renew"} {payable.plan_name}
@@ -164,7 +164,7 @@ export function PaymentSection({
       {!showHistory ? null : payments.length > 0 ? (
         <ul className="divide-y divide-brand-900/[0.06]">
           {payments.slice(0, 6).map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+            <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-brand-900">
                   {naira(p.amount)} <span className="font-normal text-brand-900/55">· {p.plan_name}</span>

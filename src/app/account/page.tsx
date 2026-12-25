@@ -41,7 +41,7 @@ function Content() {
         {/* Identity */}
         <Card className="overflow-hidden">
           <div className="h-20 bg-linear-to-r from-brand-700 to-brand-900 sm:h-24" />
-          <div className="-mt-12 px-5 pb-6 sm:px-8">
+          <div className="-mt-12 px-4 pb-6 sm:px-5">
             <PhotoUploader uid={user.uid} name={profile.name} />
             <div className="mt-5 flex flex-col items-center gap-2 border-t border-brand-900/[0.06] pt-5 text-center sm:flex-row sm:justify-between sm:text-left">
               <div className="min-w-0">
@@ -64,7 +64,7 @@ function Content() {
         {/* Session */}
         <Card>
           <CardHeader icon={ShieldCheck} title="Sign out" subtitle="End your session on this device" />
-          <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
             <p className="text-sm text-brand-900/60">You&apos;ll need your email and password to log in again.</p>
             <button
               onClick={logout}

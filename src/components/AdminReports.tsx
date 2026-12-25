@@ -104,7 +104,7 @@ function Finance() {
 
       <H>Outstanding · {naira(outstandingTotal)}</H>
       {outstanding.length === 0 ? (
-        <p className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">Nothing outstanding.</p>
+        <p className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 text-sm text-brand-900/60 shadow-card">Nothing outstanding.</p>
       ) : (
         <ul className="divide-y divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white shadow-card">
           {outstanding.map((s) => (
@@ -167,7 +167,7 @@ function Operations() {
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
         <ColumnChart title="Items logged per week" subtitle="Last 8 weeks (Mon–Sun)" data={logged} format={(n) => `${n} items`} />
 
-        <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card sm:p-6">
+        <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5">
           <h3 className="text-base font-bold text-brand-900">Where the clothes are now</h3>
           <p className="text-xs font-semibold text-brand-900/50">Items not yet delivered</p>
           <ul className="mt-4 space-y-3">
@@ -190,7 +190,7 @@ function Operations() {
 
       <H>Customers near or over their weekly limit</H>
       {limits.length === 0 ? (
-        <p className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">Nobody is close to their limit this week.</p>
+        <p className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 text-sm text-brand-900/60 shadow-card">Nobody is close to their limit this week.</p>
       ) : (
         <ul className="divide-y divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white shadow-card">
           {limits.map(({ s, used }) => {

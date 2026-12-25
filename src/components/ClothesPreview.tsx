@@ -45,7 +45,7 @@ export function ClothesPreview({ uid }: { uid: string }) {
         }
       />
       {loading ? (
-        <div className="space-y-3 p-5 sm:p-6">
+        <div className="space-y-3 p-4 sm:p-5">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-14" />
           ))}

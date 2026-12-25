@@ -37,7 +37,7 @@ function Content() {
   if (loading) {
     return (
       <>
-        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-44 rounded-3xl" />
         <Skeleton className="h-40 rounded-2xl" />
       </>
     );
@@ -47,7 +47,7 @@ function Content() {
     return (
       <Card>
         <CardHeader icon={Sparkles} title="Choose your plan" subtitle="Monthly billing. Free pickup and delivery on every plan." />
-        <div className="p-5 sm:p-6">
+        <div className="p-4 sm:p-5">
           <PlanPicker />
         </div>
       </Card>
@@ -112,7 +112,7 @@ function Content() {
           </>
         }
         fallback={
-          <HeroPanel compact>
+          <HeroPanel>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-medium text-white/60">Current plan</p>
@@ -167,7 +167,7 @@ function Content() {
           }
         />
         {choosing && !waiting && (
-          <div className="p-5 sm:p-6">
+          <div className="p-4 sm:p-5">
             <PlanPicker onDone={() => setChoosing(false)} currentPlanId={current.plan_id} />
           </div>
         )}
@@ -180,7 +180,7 @@ function Content() {
         ) : (
           <ul className="divide-y divide-brand-900/[0.06]">
             {payments.map((p) => (
-              <li key={p.id} className="flex items-center gap-3 px-5 py-4 sm:px-6">
+              <li key={p.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
                   <Receipt size={17} />
                 </span>
@@ -207,7 +207,7 @@ function Content() {
           <CardHeader icon={History} title="Plan history" subtitle="Plans you've had with us" />
           <ul className="divide-y divide-brand-900/[0.06]">
             {history.map((s) => (
-              <li key={s.id} className="flex items-center gap-3 px-5 py-4 sm:px-6">
+              <li key={s.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-50 text-slate-500">
                   {s.status === "pending" ? <Clock size={17} /> : <CalendarDays size={17} />}
                 </span>

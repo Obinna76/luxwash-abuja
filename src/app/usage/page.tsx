@@ -18,7 +18,7 @@ function Ring({ used, max }: { used: number; max: number }) {
   const over = used > max;
   const colour = over ? "#f87171" : pct >= 0.8 ? "#fcd34d" : "#4cd96e";
   return (
-    <div className="relative h-40 w-40 shrink-0">
+    <div className="relative h-24 w-24 shrink-0 sm:h-28 sm:w-28">
       <svg viewBox="0 0 128 128" className="h-full w-full -rotate-90" aria-hidden>
         <circle cx="64" cy="64" r={r} fill="none" stroke="rgb(255 255 255 / 0.14)" strokeWidth="10" />
         <circle
@@ -36,8 +36,8 @@ function Ring({ used, max }: { used: number; max: number }) {
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center">
         <div>
-          <p className="text-4xl font-extrabold tabular-nums leading-none">{used}</p>
-          <p className="mt-1 text-xs font-medium text-white/60">of {max} items</p>
+          <p className="text-2xl font-extrabold tabular-nums leading-none">{used}</p>
+          <p className="mt-0.5 text-[10px] font-medium text-white/70">of {max}</p>
         </div>
       </div>
     </div>
@@ -52,7 +52,7 @@ function Content() {
   if (loading || itemsLoading) {
     return (
       <>
-        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-32 rounded-3xl" />
         <Skeleton className="h-64 rounded-2xl" />
       </>
     );
@@ -91,21 +91,21 @@ function Content() {
   return (
     <>
       <HeroPanel>
-        <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:gap-8">
+        <div className="flex items-center gap-4 sm:gap-5">
           <Ring used={used} max={max} />
-          <div className="text-center sm:text-left">
-            <p className="text-sm font-medium text-white/60">Items this week · {current.plan_name}</p>
-            <h2 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-white/60">Items this week · {current.plan_name}</p>
+            <h2 className="mt-0.5 text-xl font-extrabold leading-tight tracking-tight sm:text-3xl">
               {over ? `${used - max} over your limit` : `${left} item${left === 1 ? "" : "s"} left`}
             </h2>
             {win && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold ring-1 ring-inset ring-white/15">
+              <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ring-white/15">
                 <RefreshCw size={13} />
                 Resets {win.daysLeft <= 1 ? "tomorrow" : `in ${win.daysLeft} days`}
               </p>
             )}
             {win && (
-              <p className="mt-2 text-xs text-white/55">
+              <p className="mt-1.5 text-[11px] text-white/70">
                 Week of {shortDate(win.from)} – {shortDate(new Date(win.to.getTime() - 1))}
               </p>
             )}
@@ -186,7 +186,7 @@ function Content() {
           </>
         ) : (
           <>
-            <ul aria-label="This week by type" className="flex flex-wrap gap-2 border-b border-brand-900/[0.06] px-5 py-4 sm:px-6">
+            <ul aria-label="This week by type" className="flex flex-wrap gap-2 border-b border-brand-900/[0.06] px-4 py-3 sm:px-5">
               {byType.map(([type, n]) => (
                 <li key={type} className="inline-flex items-center gap-2 rounded-full bg-brand-50 py-1 pl-3 pr-1 text-sm font-medium text-brand-900">
                   {type}

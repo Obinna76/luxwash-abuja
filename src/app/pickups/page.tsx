@@ -28,7 +28,7 @@ function Content() {
   if (loading || pickupsLoading) {
     return (
       <>
-        <Skeleton className="h-48 rounded-3xl" />
+        <Skeleton className="h-28 rounded-3xl" />
         <Skeleton className="h-40 rounded-2xl" />
       </>
     );
@@ -63,32 +63,32 @@ function Content() {
       <HeroPanel>
         {open ? (
           <>
-            <div className="flex items-center gap-4 sm:gap-5">
+            <div className="flex items-center gap-3 sm:gap-4">
               {date && (
-                <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-white text-center text-brand-900 shadow-lg">
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-white text-center text-brand-900 shadow-lg">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-brand-700">
+                    <p className="text-[10px] font-bold uppercase leading-tight tracking-wider text-brand-700">
                       {date.toLocaleDateString("en-NG", { month: "short" })}
                     </p>
-                    <p className="text-3xl font-extrabold leading-none">{date.getDate()}</p>
+                    <p className="text-2xl font-extrabold leading-none">{date.getDate()}</p>
                   </div>
                 </div>
               )}
               <div className="min-w-0">
-                <p className="text-sm font-medium text-white/60">Next pickup</p>
-                <h2 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
+                <p className="text-xs font-medium text-white/60">Next pickup</p>
+                <h2 className="text-xl font-extrabold leading-tight tracking-tight sm:text-3xl">
                   {overdue ? "Awaiting collection" : countdown(daysUntil(date))}
                 </h2>
                 {date && (
-                  <p className="mt-1 text-sm text-white/70">
+                  <p className="mt-0.5 text-xs text-white/70">
                     {date.toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" })}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col gap-4 border-t border-white/10 pt-5 sm:flex-row sm:items-end sm:justify-between">
-              <div className="min-w-0 space-y-2 text-sm text-white/80">
+            <div className="mt-3 flex flex-col gap-3 border-t border-white/10 pt-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="min-w-0 space-y-1.5 text-xs text-white/80">
                 {open.address && (
                   <p className="flex items-start gap-2">
                     <MapPin size={15} className="mt-0.5 shrink-0 text-leaf-400" /> {open.address}
@@ -114,14 +114,14 @@ function Content() {
             )}
           </>
         ) : (
-          <div className="flex items-center gap-4">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-white/10 ring-1 ring-inset ring-white/15">
-              <CalendarClock size={28} />
+          <div className="flex items-center gap-3">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-white/10 ring-1 ring-inset ring-white/15">
+              <CalendarClock size={22} />
             </span>
             <div>
-              <p className="text-sm font-medium text-white/60">Next pickup</p>
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Nothing booked</h2>
-              <p className="mt-1 text-sm text-white/70">
+              <p className="text-xs font-medium text-white/60">Next pickup</p>
+              <h2 className="text-xl font-extrabold leading-tight tracking-tight sm:text-3xl">Nothing booked</h2>
+              <p className="mt-0.5 text-xs text-white/70">
                 {isActive ? "Pick a date below and we'll collect from your door." : "Pickups open once your plan is active."}
               </p>
             </div>
@@ -129,7 +129,7 @@ function Content() {
         )}
       </HeroPanel>
 
-      <dl className="grid grid-cols-3 divide-x divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white py-4 text-center shadow-card">
+      <dl className="grid grid-cols-3 divide-x divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white py-3 text-center shadow-card">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col-reverse justify-end gap-1 px-2">
             <dt className="text-xs font-medium text-brand-900/55">{s.label}</dt>
@@ -161,7 +161,7 @@ function Content() {
                 const [text, tone] = label[p.status] ?? [p.status, "gray"];
                 const d = (p.requested_date ?? p.created_at)?.toDate();
                 return (
-                  <li key={p.id} className="flex items-center gap-3 px-5 py-3.5 sm:px-6">
+                  <li key={p.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
                     <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-50 text-center text-brand-900">
                       {d && (
                         <div>

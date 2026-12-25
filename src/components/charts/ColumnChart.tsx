@@ -32,7 +32,7 @@ export function ColumnChart({
   const last = data.length - 1;
 
   return (
-    <figure className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card sm:p-6">
+    <figure className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <figcaption className="text-base font-bold text-brand-900">{title}</figcaption>

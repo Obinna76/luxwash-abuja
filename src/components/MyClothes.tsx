@@ -55,7 +55,7 @@ export function ItemRow({ item }: { item: Item }) {
       <button
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="w-full px-5 py-4 text-left transition hover:bg-brand-50/40 sm:px-6"
+        className="w-full px-4 py-3 text-left transition hover:bg-brand-50/40 sm:px-5"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
@@ -79,7 +79,7 @@ export function ItemRow({ item }: { item: Item }) {
         </div>
       </button>
       {open && (
-        <div className="bg-brand-50/30 px-5 pb-5 pt-2 sm:px-6 sm:pl-[4.75rem]">
+        <div className="bg-brand-50/30 px-4 pb-5 pt-2 sm:px-5 sm:pl-[4.5rem]">
           {item.notes && <p className="mb-3 text-sm text-brand-900/70">Note: {item.notes}</p>}
           <Timeline itemId={item.id} />
           <a
@@ -133,7 +133,7 @@ export function MyClothes({ uid }: { uid: string }) {
     <Card id="clothes">
       <CardHeader icon={Shirt} title="My clothes" subtitle="Track every tagged item in real time" />
 
-      <div className="flex flex-col gap-3 border-b border-brand-900/[0.06] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="flex flex-col gap-3 border-b border-brand-900/[0.06] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex flex-wrap gap-1" role="tablist">
           {tabs.map((t) => (
             <button
@@ -169,7 +169,7 @@ export function MyClothes({ uid }: { uid: string }) {
       </div>
 
       {loading ? (
-        <div className="space-y-3 p-5 sm:p-6">
+        <div className="space-y-3 p-4 sm:p-5">
           {[0, 1, 2].map((i) => (
             <Skeleton key={i} className="h-14" />
           ))}

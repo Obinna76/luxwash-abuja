@@ -70,7 +70,7 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
         }
       />
       {editing ? (
-        <form onSubmit={save} className="space-y-4 p-5 sm:p-6">
+        <form onSubmit={save} className="space-y-4 p-4 sm:p-5">
           <label className={labelClass}>
             Full name
             <input required className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
@@ -108,20 +108,20 @@ export function ProfileCard({ uid, profile }: { uid: string; profile: Profile })
       ) : (
         <dl className="divide-y divide-brand-900/[0.06]">
           {rows.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="flex items-start gap-3 px-5 py-3 sm:px-6">
+            <div key={label} className="flex items-start gap-3 px-4 py-3 sm:px-5">
               <Icon size={16} className="mt-0.5 shrink-0 text-brand-900/40" />
               <dt className="w-20 shrink-0 text-sm text-brand-900/55">{label}</dt>
               <dd className="min-w-0 flex-1 break-words text-sm font-medium text-brand-900">{value}</dd>
             </div>
           ))}
           {isCustomer && profile.location && (
-            <p className="px-5 py-3 text-sm sm:px-6">
+            <p className="px-4 py-3 text-sm sm:px-5">
               <a href={mapLink(profile.location)} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 hover:underline">
                 See your saved location on the map
               </a>
             </p>
           )}
-          {msg?.ok && <p className="px-5 py-3 text-sm font-semibold text-leaf-600 sm:px-6">{msg.text}</p>}
+          {msg?.ok && <p className="px-4 py-3 text-sm font-semibold text-leaf-600 sm:px-5">{msg.text}</p>}
         </dl>
       )}
     </Card>

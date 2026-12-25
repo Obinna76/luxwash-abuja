@@ -34,7 +34,7 @@ function Content() {
   if (loading) {
     return (
       <>
-        <Skeleton className="h-60 rounded-3xl" />
+        <Skeleton className="h-44 rounded-3xl" />
         <Skeleton className="h-40 rounded-2xl" />
       </>
     );
@@ -48,38 +48,38 @@ function Content() {
   return (
     <>
       <HeroPanel>
-        <p className="text-sm font-medium text-white/60">Laundry in progress</p>
-        <h2 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
+        <p className="text-xs font-medium text-white/60">Laundry in progress</p>
+        <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
           {open.length === 0 ? "All caught up" : `${open.length} item${open.length === 1 ? "" : "s"} with us`}
         </h2>
-        <p className="mt-2 text-sm text-white/70">
+        <p className="mt-0.5 text-xs text-white/70">
           {cleaning} being cleaned · {ready} ready or on the way · {delivered} delivered
         </p>
 
         {/* Stage pipeline, which doubles as the filter */}
-        <ol className="mt-7 grid grid-cols-5">
+        <ol className="mt-3 grid grid-cols-5">
           {STAGES.map((s, idx) => {
             const n = count(s.key);
             const active = stage === s.key;
             return (
               <li key={s.key} className="relative">
-                {idx > 0 && <span aria-hidden className="absolute right-1/2 top-[1.875rem] h-0.5 w-full bg-white/15" />}
+                {idx > 0 && <span aria-hidden className="absolute right-1/2 top-[1.375rem] h-0.5 w-full bg-white/15" />}
                 <button
                   onClick={() => setStage(active ? "all" : s.key)}
                   aria-pressed={active}
                   aria-label={`${label(s.key)}: ${n}`}
-                  className={`relative flex w-full flex-col items-center gap-1.5 rounded-2xl py-2 text-center transition ${
+                  className={`relative flex w-full flex-col items-center gap-1 rounded-xl py-1.5 text-center transition ${
                     active ? "bg-white/15" : "hover:bg-white/[0.08]"
                   }`}
                 >
                   <span
-                    className={`grid h-11 w-11 place-items-center rounded-full ${
+                    className={`grid h-8 w-8 place-items-center rounded-full ${
                       active ? "bg-white text-brand-900" : n > 0 ? "bg-leaf-400 text-brand-900" : "bg-brand-800 text-white/50 ring-1 ring-inset ring-white/15"
                     }`}
                   >
-                    <s.icon size={18} />
+                    <s.icon size={15} />
                   </span>
-                  <span className={`text-lg font-extrabold tabular-nums leading-none sm:text-2xl ${n || active ? "" : "text-white/40"}`}>{n}</span>
+                  <span className={`text-base font-extrabold tabular-nums leading-none sm:text-xl ${n || active ? "" : "text-white/40"}`}>{n}</span>
                   <span className="text-[10px] font-semibold leading-tight text-white/65 sm:text-xs">{s.short}</span>
                 </button>
               </li>

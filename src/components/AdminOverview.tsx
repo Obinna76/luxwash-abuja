@@ -27,7 +27,7 @@ function Task({
   const ic = { red: "bg-red-50 text-red-600", amber: "bg-amber-50 text-amber-600", brand: "bg-brand-50 text-brand-700" }[tone];
   return (
     <li>
-      <button onClick={onClick} className="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-brand-50/50 sm:px-6">
+      <button onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-brand-50/50 sm:px-5">
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${ic}`}>
           <Icon size={18} />
         </span>
@@ -107,7 +107,7 @@ export function AdminOverview({ isAdmin, go }: { isAdmin: boolean; go: (t: Overv
           ) : (
             <ul className="divide-y divide-brand-900/[0.06]">
               {upcoming.map((s) => (
-                <li key={s.id} className="flex items-center justify-between gap-3 px-5 py-3.5 sm:px-6">
+                <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-brand-900">{s.customer_name}</p>
                     <p className="text-xs text-brand-900/55">

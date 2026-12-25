@@ -145,7 +145,7 @@ function Content() {
 
         {/* Plan chooser */}
         {showPicker && (
-          <section className="rounded-2xl border border-brand-900/[0.06] bg-white p-5 shadow-card sm:p-6">
+          <section className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5">
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold text-brand-900">

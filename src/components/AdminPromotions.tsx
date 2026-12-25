@@ -116,7 +116,7 @@ function Editor({ promotion, onClose, onSaved }: { promotion: Promotion | null; 
           e.preventDefault();
           save(published ? "published" : "draft");
         }}
-        className="space-y-4 p-5 sm:p-6"
+        className="space-y-4 p-4 sm:p-5"
       >
         <label className={labelClass}>
           Headline
@@ -277,12 +277,12 @@ export function AdminPromotions() {
         }
       />
       {error && (
-        <p role="alert" className="px-5 pt-4 text-sm font-semibold text-red-600 sm:px-6">
+        <p role="alert" className="px-4 pt-4 text-sm font-semibold text-red-600 sm:px-5">
           {error}
         </p>
       )}
       {list === null ? (
-        <div className="p-5 sm:p-6">
+        <div className="p-4 sm:p-5">
           <Skeleton className="h-16" />
         </div>
       ) : list.length === 0 ? (
@@ -292,7 +292,7 @@ export function AdminPromotions() {
           {list.map((p) => {
             const [text, tone] = STATE[promotionState(p)];
             return (
-              <li key={p.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-6">
+              <li key={p.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-5">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="truncate text-sm font-semibold text-brand-900">{p.headline}</p>

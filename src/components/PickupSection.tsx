@@ -100,7 +100,7 @@ export function PickupSection({
     <Card id="pickups">
       <CardHeader icon={Truck} title={showHistory ? "Pickups" : "Book a pickup"} subtitle="Schedule a collection from your door" />
 
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-5">
         {open ? (
           <div className="rounded-xl border border-brand-200 bg-brand-50/60 p-4">
             <div className="flex items-start gap-3">
@@ -167,12 +167,12 @@ export function PickupSection({
 
       {showHistory && past.length > 0 && (
         <div className="border-t border-brand-900/[0.06]">
-          <p className="px-5 pt-4 text-xs font-semibold uppercase tracking-wider text-brand-900/45 sm:px-6">History</p>
+          <p className="px-4 pt-4 text-xs font-semibold uppercase tracking-wider text-brand-900/45 sm:px-5">History</p>
           <ul className="divide-y divide-brand-900/[0.06]">
             {past.map((p) => {
               const [text, t] = label[p.status] ?? [p.status, "gray"];
               return (
-                <li key={p.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm sm:px-6">
+                <li key={p.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5">
                   <span>
                     <span className="font-semibold text-brand-900">{fmtDate(p.requested_date ?? p.created_at)}</span>
                     {p.status === "collected" && <span className="text-brand-900/55"> · {p.item_count} items</span>}

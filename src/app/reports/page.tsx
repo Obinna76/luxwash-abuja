@@ -17,7 +17,7 @@ function Content() {
         {user && profile && (
           <Card>
             <CardHeader icon={MessageSquare} title="Support chat" subtitle="Message the Lux-Wash team about anything" />
-            <div className="p-5 sm:p-6">
+            <div className="p-4 sm:p-5">
               <SupportChat customerId={user.uid} customerName={profile.name} staff={false} />
             </div>
           </Card>

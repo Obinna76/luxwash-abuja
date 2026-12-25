@@ -43,7 +43,7 @@ function Content() {
   if (!data) {
     return (
       <>
-        <Skeleton className="h-56 rounded-3xl" />
+        <Skeleton className="h-32 rounded-3xl" />
         <Skeleton className="h-40 rounded-2xl" />
       </>
     );
@@ -96,8 +96,8 @@ function Content() {
         }
         fallback={
           <HeroPanel>
-            <p className="text-sm font-medium text-white/60">Free clothes left</p>
-            <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{data.balance}</p>
+            <p className="text-xs font-medium text-white/60">Free clothes left</p>
+            <p className="mt-0.5 text-3xl font-extrabold tabular-nums tracking-tight">{data.balance}</p>
             <HeroToggle label="How it works">{howItWorks}</HeroToggle>
           </HeroPanel>
         }
@@ -107,7 +107,7 @@ function Content() {
 
       <Card>
         <CardHeader icon={Share2} title="Invite a friend" subtitle="Share your link or give them your code" />
-        <div className="space-y-4 p-5 sm:p-6">
+        <div className="space-y-4 p-4 sm:p-5">
           <div className="flex items-center justify-between gap-3 rounded-xl bg-brand-50/70 p-4">
             <div>
               <p className="text-xs font-medium text-brand-900/55">Your code</p>
@@ -135,7 +135,7 @@ function Content() {
         </div>
       </Card>
 
-      <dl className="grid grid-cols-3 divide-x divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white py-4 text-center shadow-card">
+      <dl className="grid grid-cols-3 divide-x divide-brand-900/[0.06] rounded-2xl border border-brand-900/[0.06] bg-white py-3 text-center shadow-card">
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col-reverse justify-end gap-1 px-2">
             <dt className="text-xs font-medium text-brand-900/55">{s.label}</dt>
@@ -146,7 +146,7 @@ function Content() {
 
       {data.referredBy && (
         <Card>
-          <div className="flex items-center gap-3 p-5 sm:px-6">
+          <div className="flex items-center gap-3 p-4 sm:px-5">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
               <UserRound size={18} />
             </span>
@@ -165,7 +165,7 @@ function Content() {
         ) : (
           <ul className="divide-y divide-brand-900/[0.06]">
             {data.referred.map((r, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 px-5 py-4 sm:px-6">
+              <li key={i} className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-brand-900">{r.name}</p>
                   <p className="text-xs text-brand-900/55">Joined {day(r.joined)}</p>

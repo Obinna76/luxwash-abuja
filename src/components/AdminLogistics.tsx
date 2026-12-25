@@ -119,7 +119,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
         {pLoading ? (
           <p className="mt-3 text-sm text-brand-900/60">Loading…</p>
         ) : pickups.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">No pickup requests right now.</p>
+          <p className="mt-3 rounded-2xl border border-brand-900/[0.06] bg-white p-4 text-sm text-brand-900/60 shadow-card">No pickup requests right now.</p>
         ) : (
           <>
             {section("Overdue", groups.overdue, "text-red-600")}
@@ -132,7 +132,7 @@ export function AdminLogistics({ onLogItems }: { onLogItems: (customerName: stri
       <div>
         <h2 className="text-base font-bold text-brand-900">Deliveries</h2>
         {deliveries.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-brand-900/[0.06] bg-white p-5 text-sm text-brand-900/60 shadow-card">No clothes are ready for delivery.</p>
+          <p className="mt-3 rounded-2xl border border-brand-900/[0.06] bg-white p-4 text-sm text-brand-900/60 shadow-card">No clothes are ready for delivery.</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {deliveries.map((d) => {

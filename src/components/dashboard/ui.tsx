@@ -23,7 +23,7 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex items-start justify-between gap-3 border-b border-brand-900/[0.06] px-5 py-4 sm:px-6">
+    <div className="flex items-start justify-between gap-3 border-b border-brand-900/[0.06] px-4 py-3 sm:px-5">
       <div className="flex items-center gap-3">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
           <Icon size={18} />

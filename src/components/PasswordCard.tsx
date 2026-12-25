@@ -61,7 +61,7 @@ export function PasswordCard({ user }: { user: User }) {
         }
       />
       {open ? (
-        <form onSubmit={submit} className="space-y-4 p-5 sm:p-6">
+        <form onSubmit={submit} className="space-y-4 p-4 sm:p-5">
           <label className={labelClass}>
             Current password
             <input type="password" required autoComplete="current-password" className={inputClass} value={current} onChange={(e) => setCurrent(e.target.value)} />
@@ -91,7 +91,7 @@ export function PasswordCard({ user }: { user: User }) {
           </div>
         </form>
       ) : (
-        <div className="px-5 py-4 sm:px-6">
+        <div className="px-4 py-3 sm:px-5">
           <p className="text-sm text-brand-900/60">Use at least 8 characters. You&apos;ll need your current password to change it.</p>
           {msg?.ok && <p role="status" className="mt-2 text-sm font-semibold text-leaf-600">{msg.text}</p>}
         </div>

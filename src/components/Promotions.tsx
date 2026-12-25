@@ -64,7 +64,7 @@ export function PromotionList() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={transformed(p.image, "c_fill,w_1200,h_600,f_auto,q_auto")} alt="" className="aspect-[2/1] w-full bg-brand-50 object-cover" />
                 )}
-                <div className="flex items-center gap-3 p-5">
+                <div className="flex items-center gap-3 p-4">
                   <div className="min-w-0 flex-1">
                     <h2 className="font-bold text-brand-900">{p.headline}</h2>
                     <p className="mt-1 line-clamp-2 text-sm text-brand-900/65">{p.description}</p>
@@ -118,7 +118,7 @@ export function PromotionDetail({ id }: { id: string }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={transformed(p.image, "c_limit,w_1400,f_auto,q_auto")} alt="" className="w-full bg-brand-50" />
           )}
-          <div className="p-5 sm:p-8">
+          <div className="p-4 sm:p-5">
             <p className="text-xs font-semibold text-brand-700">Ends {until(p.end_date)}</p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl">{p.headline}</h2>
             <p className="mt-3 whitespace-pre-wrap leading-relaxed text-brand-900/70">{p.description}</p>
