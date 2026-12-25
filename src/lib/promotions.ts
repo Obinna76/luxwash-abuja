@@ -11,6 +11,7 @@ export type PromotionFields = {
   start_date: string; // yyyy-mm-dd, first day it shows
   end_date: string; // yyyy-mm-dd, last day it shows
   status: PromotionStatus;
+  show_on_referrals: boolean; // use the image on the Refer & earn card while live
 };
 
 export type Promotion = PromotionFields & { id: string };

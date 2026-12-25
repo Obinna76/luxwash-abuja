@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { collection, doc } from "firebase/firestore";
-import { ImagePlus, Loader2, Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
+import { Gift, ImagePlus, Loader2, Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
 import { ACCEPTED_IMAGE_TYPES, checkImage, transformed, uploadImage } from "@/lib/cloudinary";
 import { getDb, getFirebaseAuth } from "@/lib/firebase";
 import {
@@ -34,6 +34,7 @@ const EMPTY: PromotionFields = {
   start_date: "",
   end_date: "",
   status: "draft",
+  show_on_referrals: false,
 };
 
 /** Calls a promotions route as the signed-in admin, and throws the server's message on failure. */
@@ -144,6 +145,21 @@ function Editor({ promotion, onClose, onSaved }: { promotion: Promotion | null; 
               </button>
             )}
           </div>
+          <label className="mt-3 flex items-start gap-2.5 text-sm font-semibold text-brand-900">
+            <input
+              type="checkbox"
+              className="mt-0.5 h-4 w-4 accent-brand-700"
+              disabled={!preview}
+              checked={!!preview && f.show_on_referrals}
+              onChange={(e) => setF({ ...f, show_on_referrals: e.target.checked })}
+            />
+            <span>
+              Show this image on the Refer &amp; earn card
+              <span className="block text-xs font-normal text-brand-900/55">
+                Shows while the promotion is live. Tick more than one and the card scrolls through them.
+              </span>
+            </span>
+          </label>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -270,6 +286,7 @@ export function AdminPromotions() {
                   <div className="flex items-center gap-2">
                     <p className="truncate text-sm font-semibold text-brand-900">{p.headline}</p>
                     <Badge tone={tone}>{text}</Badge>
+                    {p.image && p.show_on_referrals && <Badge tone="blue">Referral card</Badge>}
                   </div>
                   <p className="mt-0.5 text-xs text-brand-900/55">
                     {p.start_date || "No start date"} to {p.end_date || "no end date"}
@@ -279,6 +296,16 @@ export function AdminPromotions() {
                   <button onClick={() => setEditing(p)} disabled={!!busy} className={secondaryBtn}>
                     <Pencil size={15} /> Edit
                   </button>
+                  {p.image && (
+                    <button
+                      onClick={() => act(p.id, "PATCH", { show_on_referrals: !p.show_on_referrals })}
+                      disabled={!!busy}
+                      aria-pressed={p.show_on_referrals}
+                      className={secondaryBtn}
+                    >
+                      <Gift size={15} /> {p.show_on_referrals ? "Remove from referral card" : "Add to referral card"}
+                    </button>
+                  )}
                   <button
                     onClick={() => act(p.id, "PATCH", { status: p.status === "published" ? "draft" : "published" })}
                     disabled={!!busy}

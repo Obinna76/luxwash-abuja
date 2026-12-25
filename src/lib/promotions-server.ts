@@ -17,6 +17,7 @@ export function toPromotion(id: string, d: FirebaseFirestore.DocumentData): Prom
     start_date: d.start_date ?? "",
     end_date: d.end_date ?? "",
     status: d.status === "published" ? "published" : "draft",
+    show_on_referrals: d.show_on_referrals === true,
   };
 }
 
@@ -46,6 +47,7 @@ export function readFields(body: Record<string, unknown>): PromotionFields {
     start_date: text("start_date"),
     end_date: text("end_date"),
     status: body.status === "published" ? "published" : "draft",
+    show_on_referrals: body.show_on_referrals === true,
   };
 }
 

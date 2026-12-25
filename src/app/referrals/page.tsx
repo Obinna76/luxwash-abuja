@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Check, Copy, Gift, Share2, UserRound, Users } from "lucide-react";
-import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
+import { CustomerPage } from "@/components/CustomerPage";
+import { ReferralCard } from "@/components/ReferralCard";
 import { useAuth } from "@/components/AuthProvider";
 import { Badge, Card, CardHeader, EmptyState, Skeleton, primaryBtn, secondaryBtn } from "@/components/dashboard/ui";
 import { FREE_PER_REFERRAL, type ReferralSummary } from "@/lib/referrals";
@@ -77,14 +78,10 @@ function Content() {
 
   return (
     <>
-      <HeroPanel>
-        <p className="text-sm font-medium text-white/60">Free clothes left</p>
-        <p className="mt-1 text-5xl font-extrabold tabular-nums tracking-tight">{data.balance}</p>
-        <p className="mt-3 text-sm leading-relaxed text-white/75">
-          Get {FREE_PER_REFERRAL} free clothes each time a friend signs up with your link and pays for their first plan. They&apos;re used
-          automatically when you go over your weekly limit, and they never expire.
-        </p>
-      </HeroPanel>
+      <ReferralCard balance={data.balance}>
+        Get {FREE_PER_REFERRAL} free clothes each time a friend signs up with your link and pays for their first plan. They&apos;re used
+        automatically when you go over your weekly limit, and they never expire.
+      </ReferralCard>
 
       <Card>
         <CardHeader icon={Share2} title="Invite a friend" subtitle="Share your link or give them your code" />
