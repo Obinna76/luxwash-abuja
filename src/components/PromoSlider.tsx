@@ -24,22 +24,23 @@ function wasClosed() {
   }
 }
 
-/** Live offers for signed-in customers. Closing hides them for the rest of the session. */
+/** Live offers for signed-in customers. Closing the bar hides it for the rest of the session; the dashboard card always shows. */
 export function PromoSlider({ variant }: { variant: Variant }) {
   const { profile } = useAuth();
   const customer = profile?.role === "customer";
-  const [list, setList] = useState<Promotion[]>(() => (typeof window === "undefined" || wasClosed() ? [] : cache));
+  const closable = variant === "bar";
+  const [list, setList] = useState<Promotion[]>(() => (typeof window === "undefined" || (closable && wasClosed()) ? [] : cache));
 
   useEffect(() => {
-    if (!customer || wasClosed()) return;
+    if (!customer || (closable && wasClosed())) return;
     fetch("/api/promotions")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
         cache = d.promotions;
-        if (!wasClosed()) setList(cache);
+        if (!closable || !wasClosed()) setList(cache);
       })
       .catch(() => {}); // the slider is optional; stay hidden if it can't load
-  }, [customer]);
+  }, [customer, closable]);
 
   if (!customer || !list.length) return null;
 
