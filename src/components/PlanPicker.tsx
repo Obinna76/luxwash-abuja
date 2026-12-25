@@ -69,7 +69,7 @@ export function PlanPicker({ onDone, currentPlanId }: { onDone?: () => void; cur
               }`}
             >
               {p.popular && (
-                <span className="absolute -top-3 left-6 rounded-full bg-brand-700 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                <span className="absolute -top-2.5 left-5 rounded-full bg-brand-700 px-2 py-0.5 text-[10px] leading-4 font-bold uppercase tracking-wide text-white">
                   Most popular
                 </span>
               )}

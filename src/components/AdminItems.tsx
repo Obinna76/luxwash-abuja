@@ -68,7 +68,7 @@ function StatusPicker({ item, busy, onMove }: { item: Item; busy: boolean; onMov
   const others = ITEM_STATUSES.filter((s) => s.key !== item.current_status && s.key !== next);
   return (
     <label
-      className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full py-1 pl-2.5 pr-2 text-xs font-semibold ring-1 ring-inset transition focus-within:ring-2 focus-within:ring-brand-500 ${
+      className={`relative inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full py-0.5 pl-2 pr-1.5 text-[11px] leading-4 font-semibold ring-1 ring-inset transition focus-within:ring-2 focus-within:ring-brand-500 ${
         pillTone[statusTone(item.current_status)]
       } ${busy ? "pointer-events-none opacity-60" : ""}`}
     >

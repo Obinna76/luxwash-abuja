@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
-import { ArrowRight, ArrowUpRight, CalendarClock, ChevronRight, Clock, Gauge, Gift, Info, PackageCheck, Shirt, Sparkles, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CalendarClock, ChevronRight, Clock, Gauge, Gift, Info, PackageCheck, Shirt, X } from "lucide-react";
 import { CustomerHeader } from "@/components/CustomerHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
 import { ClothesPreview } from "@/components/ClothesPreview";
+import { LogoIcon, type IconType } from "@/components/Logo";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
@@ -15,11 +15,11 @@ import { PromoSlider } from "@/components/PromoSlider";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
 import { SupportCard } from "@/components/SupportCard";
 import { Skeleton, secondaryBtn } from "@/components/dashboard/ui";
-import { useMyItems, useMyPayments, useMyPickups, useMySubscriptions } from "@/lib/hooks";
+import { useMyOpenItems, useMyPayments, useMyPickups, useMySubscriptions } from "@/lib/hooks";
 import { useFreeClothes } from "@/lib/useFreeClothes";
 import { fmtDate, isLive, itemsUsed, renewalDue, statusLabel } from "@/lib/subscriptions";
 
-function Stat({ icon: Icon, label, value, hint, href }: { icon: LucideIcon; label: string; value: string; hint?: string; href: string }) {
+function Stat({ icon: Icon, label, value, hint, href }: { icon: IconType; label: string; value: string; hint?: string; href: string }) {
   return (
     <Link
       href={href}
@@ -41,7 +41,7 @@ function Stat({ icon: Icon, label, value, hint, href }: { icon: LucideIcon; labe
 
 function NextStep({ tone, icon: Icon, title, text, href, cta }: {
   tone: "brand" | "amber" | "green";
-  icon: LucideIcon;
+  icon: IconType;
   title: string;
   text: string;
   href?: string;
@@ -79,7 +79,7 @@ function Content() {
   const { user, profile } = useAuth();
   const uid = user?.uid;
   const { data: subs, loading } = useMySubscriptions(uid);
-  const { data: items } = useMyItems(uid);
+  const { data: items } = useMyOpenItems(uid);
   const { data: pickups } = useMyPickups(uid);
   const { data: payments } = useMyPayments(uid);
   const [choosing, setChoosing] = useState(false);
@@ -102,7 +102,7 @@ function Content() {
   let next: React.ComponentProps<typeof NextStep> | null = null;
   if (!loading) {
     if (live.length === 0)
-      next = { tone: "brand", icon: Sparkles, title: "Choose a plan to get started", text: "Pick the plan that fits your household. You can change it any time." };
+      next = { tone: "brand", icon: LogoIcon, title: "Choose a plan to get started", text: "Pick the plan that fits your household. You can change it any time." };
     else if (payable && paymentNoticeSent)
       next = { tone: "amber", icon: Clock, title: "We're confirming your payment", text: "This usually takes a short while. Your plan updates automatically once confirmed." };
     else if (payable)
@@ -173,7 +173,7 @@ function Content() {
         ) : (
           current && (
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-              <Stat href="/plan" icon={Sparkles} label="Plan" value={current.plan_name} hint={statusLabel[current.status]} />
+              <Stat href="/plan" icon={LogoIcon} label="Plan" value={current.plan_name} hint={statusLabel[current.status]} />
               <Stat
                 href="/usage"
                 icon={Gauge}

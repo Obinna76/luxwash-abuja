@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowRight, CalendarCheck, MapPin, ShieldCheck, Sparkles, Truck } from "lucide-react";
+import { ArrowRight, CalendarCheck, MapPin, ShieldCheck, Truck } from "lucide-react";
+import { LogoIcon } from "./Logo";
 import { plans, whatsappLink } from "@/lib/site";
 import heroImage from "../../public/hero-laundry.jpg";
 
@@ -9,7 +10,7 @@ const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN
 const trust = [
   { icon: Truck, label: "Free pickup & delivery" },
   { icon: ShieldCheck, label: "Every item tagged & tracked" },
-  { icon: Sparkles, label: "Washed, ironed & folded" },
+  { icon: LogoIcon, label: "Washed, ironed & folded" },
 ];
 
 export function Hero() {

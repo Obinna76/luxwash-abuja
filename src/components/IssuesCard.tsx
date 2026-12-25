@@ -49,7 +49,7 @@ export function IssuesCard({ uid, showEmpty = false }: { uid: string; showEmpty?
         subtitle={hasOpen ? "We found a problem. Tell us what you think." : "Problems we have reported"}
         action={
           hasOpen ? (
-            <span className="inline-flex min-w-[1.5rem] items-center justify-center rounded-full bg-red-500 px-2 text-xs font-bold leading-6 text-white">{openCount}</span>
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-5 text-white">{openCount}</span>
           ) : undefined
         }
       />

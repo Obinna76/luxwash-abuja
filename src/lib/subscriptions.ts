@@ -114,3 +114,7 @@ export function weeklyCounts(
 }
 
 export const shortDate = (d: Date) => d.toLocaleDateString("en-NG", { day: "numeric", month: "short" });
+
+/** "Today", "Tomorrow", "In 3 days"… from daysUntil(). */
+export const countdown = (days: number | null) =>
+  days === null ? "" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;

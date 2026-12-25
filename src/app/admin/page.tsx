@@ -67,7 +67,7 @@ function Count({ n, active }: { n: number; active: boolean }) {
   return (
     <span
       aria-label={`${n} need attention`}
-      className={`ml-auto inline-flex min-w-[1.35rem] items-center justify-center rounded-full px-1.5 text-[11px] font-bold leading-5 ${
+      className={`ml-auto inline-flex min-w-[1.1rem] items-center justify-center rounded-full px-1 text-[10px] font-bold leading-[1.1rem] ${
         active ? "bg-white text-brand-700" : "bg-red-500 text-white"
       }`}
     >

@@ -27,7 +27,7 @@ export function Plans() {
                 }`}
               >
                 {featured && (
-                  <span className="absolute -top-3 left-6 rounded-full bg-brand-700 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
+                  <span className="absolute -top-2.5 left-5 rounded-full bg-brand-700 px-2 py-0.5 text-[10px] leading-4 font-bold uppercase tracking-wide text-white">
                     Most popular
                   </span>
                 )}
@@ -39,7 +39,7 @@ export function Plans() {
                   <span className="text-[2.25rem] font-extrabold leading-none tracking-tight text-brand-900">{naira(p.price)}</span>
                   <span className="text-sm font-medium text-brand-900/50">/ month</span>
                 </p>
-                <p className="mt-2 inline-flex w-fit rounded-md bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">
+                <p className="mt-2 inline-flex w-fit rounded-md bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
                   {p.itemsMin}–{p.itemsMax} items per week
                 </p>
 

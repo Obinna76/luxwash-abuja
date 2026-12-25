@@ -7,7 +7,7 @@ import { cancelPickup, PickupSection } from "@/components/PickupSection";
 import { useAuth } from "@/components/AuthProvider";
 import { Badge, Card, CardHeader, EmptyState, Skeleton, type BadgeTone } from "@/components/dashboard/ui";
 import { useMyPickups } from "@/lib/hooks";
-import { daysUntil, shortDate } from "@/lib/subscriptions";
+import { countdown, daysUntil, shortDate } from "@/lib/subscriptions";
 import { useMyPlan } from "@/lib/useMyPlan";
 
 const label: Record<string, [string, BadgeTone]> = {
@@ -15,9 +15,6 @@ const label: Record<string, [string, BadgeTone]> = {
   collected: ["Collected", "green"],
   cancelled: ["Cancelled", "gray"],
 };
-
-const countdown = (days: number | null) =>
-  days === null ? "" : days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
 
 function Content() {
   const { user, profile } = useAuth();

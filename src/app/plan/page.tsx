@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeftRight, CalendarDays, CheckCircle2, Clock, History, Info, Receipt, Shirt, Sparkles, Truck, X } from "lucide-react";
+import { ArrowLeftRight, CalendarDays, CheckCircle2, Clock, History, Info, Receipt, Shirt, Truck, X } from "lucide-react";
 import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
+import { LogoIcon } from "@/components/Logo";
 import { HeroToggle, PromoImageCard } from "@/components/PromoImageCard";
 import { PaymentSection } from "@/components/PaymentSection";
 import { PlanPicker } from "@/components/PlanPicker";
@@ -19,7 +20,7 @@ const payTone: Record<PaymentStatus, BadgeTone> = { confirmed: "green", pending:
 
 const PERKS = [
   { icon: Truck, text: "Free pickup and delivery" },
-  { icon: Sparkles, text: "Washed, dried and ironed" },
+  { icon: LogoIcon, text: "Washed, dried and ironed" },
   { icon: CheckCircle2, text: "Every item tagged and tracked" },
 ];
 
@@ -46,7 +47,7 @@ function Content() {
   if (!current) {
     return (
       <Card>
-        <CardHeader icon={Sparkles} title="Choose your plan" subtitle="Monthly billing. Free pickup and delivery on every plan." />
+        <CardHeader icon={LogoIcon} title="Choose your plan" subtitle="Monthly billing. Free pickup and delivery on every plan." />
         <div className="p-4 sm:p-5">
           <PlanPicker />
         </div>
@@ -59,8 +60,8 @@ function Content() {
   const history = subs.filter((s) => s.id !== current.id);
 
   const status = (
-    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ring-white/20 backdrop-blur">
-      <span className={`h-1.5 w-1.5 rounded-full ${current.status === "active" ? "bg-leaf-400" : "bg-amber-300"}`} />
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ring-white/20 backdrop-blur">
+      <span className={`h-1 w-1 rounded-full ${current.status === "active" ? "bg-leaf-400" : "bg-amber-300"}`} />
       {statusLabel[current.status]}
     </span>
   );

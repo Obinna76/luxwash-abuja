@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, MessageCircle, Search, Shirt } from "lucide-react";
-import { useItemHistory, useMyItems } from "@/lib/hooks";
+import { useItemHistory, useMyItemTotal, useMyOpenItems, useMyRecentItems } from "@/lib/hooks";
 import { ITEM_STATUSES, statusName, type Item } from "@/lib/items";
 import { whatsappLink } from "@/lib/site";
-import { Badge, Card, CardHeader, EmptyState, Skeleton, type BadgeTone } from "./dashboard/ui";
+import { Badge, Card, CardHeader, EmptyState, Skeleton, secondaryBtn, type BadgeTone } from "./dashboard/ui";
 
 const stepOf = (k: string) => ITEM_STATUSES.findIndex((s) => s.key === k);
 const when = (t: { toDate(): Date } | null) =>
@@ -96,10 +96,24 @@ export function ItemRow({ item }: { item: Item }) {
   );
 }
 
+/** Joins two lists of items without repeats, newest first. */
+export function mergeItems(a: Item[], b: Item[]) {
+  const all = new Map([...a, ...b].map((i) => [i.id, i]));
+  return [...all.values()].sort((x, y) => (y.created_at?.toMillis() ?? 0) - (x.created_at?.toMillis() ?? 0));
+}
+
+const PAGE = 50;
+
 type Filter = "all" | "progress" | "ready" | "delivered";
 
 export function MyClothes({ uid }: { uid: string }) {
-  const { data: items, loading } = useMyItems(uid);
+  // Everything still with us, plus the newest items. Older delivered ones load on request.
+  const [max, setMax] = useState(PAGE);
+  const open = useMyOpenItems(uid);
+  const recent = useMyRecentItems(uid, max);
+  const total = useMyItemTotal(uid, open.data.length);
+  const loading = open.loading || recent.loading;
+  const items = useMemo(() => mergeItems(open.data, recent.data), [open.data, recent.data]);
   const [filter, setFilter] = useState<Filter>("progress");
   const [search, setSearch] = useState("");
 
@@ -107,10 +121,12 @@ export function MyClothes({ uid }: { uid: string }) {
     () => ({
       progress: items.filter(isProgress).length,
       ready: items.filter(isReady).length,
-      delivered: items.filter(isDelivered).length,
+      delivered: total === null ? items.filter(isDelivered).length : Math.max(0, total - open.data.length),
     }),
-    [items],
+    [items, total, open.data.length],
   );
+
+  const hasOlder = !loading && (filter === "all" || filter === "delivered") && (total === null ? recent.data.length >= max : items.length < total);
 
   const q = search.trim().toLowerCase();
   const shown = items.filter((i) => {
@@ -126,7 +142,7 @@ export function MyClothes({ uid }: { uid: string }) {
     { key: "progress", label: "In progress", n: counts.progress },
     { key: "ready", label: "Ready", n: counts.ready },
     { key: "delivered", label: "Delivered", n: counts.delivered },
-    { key: "all", label: "All", n: items.length },
+    { key: "all", label: "All", n: Math.max(total ?? 0, items.length) },
   ];
 
   return (
@@ -182,7 +198,9 @@ export function MyClothes({ uid }: { uid: string }) {
             items.length === 0
               ? "Once we collect your laundry, every item will be tagged and appear here."
               : q
-                ? "No items match your search."
+                ? hasOlder
+                  ? "No match in your recent items. Load older ones to keep looking."
+                  : "No items match your search."
                 : "No items in this view right now."
           }
         />
@@ -192,6 +210,13 @@ export function MyClothes({ uid }: { uid: string }) {
             <ItemRow key={i.id} item={i} />
           ))}
         </ul>
+      )}
+      {hasOlder && (
+        <div className="border-t border-brand-900/[0.06] p-4 text-center">
+          <button onClick={() => setMax(max + PAGE)} className={secondaryBtn}>
+            Load older items
+          </button>
+        </div>
       )}
     </Card>
   );

@@ -51,7 +51,7 @@ export function TrackPreview() {
         >
           <div className="flex items-center justify-between border-b border-brand-900/[0.06] px-5 py-4">
             <p className="text-[15px] font-bold text-brand-900">My clothes</p>
-            <span className="rounded-full bg-leaf-50 px-2.5 py-1 text-xs font-semibold text-leaf-600 ring-1 ring-inset ring-leaf-500/20">
+            <span className="rounded-full bg-leaf-50 px-2 py-0.5 text-[10px] leading-4 font-semibold text-leaf-600 ring-1 ring-inset ring-leaf-500/20">
               Standard plan
             </span>
           </div>
@@ -69,9 +69,9 @@ export function TrackPreview() {
                     </div>
                   </div>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset ${tone(s.step)}`}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ${tone(s.step)}`}
                   >
-                    {s.step === statuses.length - 1 && <Check size={12} strokeWidth={3} />}
+                    {s.step === statuses.length - 1 && <Check size={10} strokeWidth={3} />}
                     {statuses[s.step]}
                   </span>
                 </div>

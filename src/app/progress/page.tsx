@@ -8,7 +8,7 @@ import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
 import { ItemRow } from "@/components/MyClothes";
 import { useAuth } from "@/components/AuthProvider";
 import { Card, CardHeader, EmptyState, Skeleton, primaryBtn } from "@/components/dashboard/ui";
-import { useMyItems } from "@/lib/hooks";
+import { useMyItemTotal, useMyOpenItems } from "@/lib/hooks";
 import { ITEM_STATUSES, type ItemStatus } from "@/lib/items";
 
 const STAGES: { key: ItemStatus; short: string; icon: LucideIcon; blurb: string }[] = [
@@ -22,14 +22,14 @@ const label = (k: ItemStatus) => ITEM_STATUSES.find((s) => s.key === k)!.label;
 
 function Content() {
   const { user } = useAuth();
-  const { data: items, loading } = useMyItems(user?.uid);
+  const { data: open, loading } = useMyOpenItems(user?.uid);
+  const total = useMyItemTotal(user?.uid, open.length);
   const [stage, setStage] = useState<ItemStatus | "all">("all");
 
-  const open = items.filter((i) => i.current_status !== "delivered");
   const count = (k: ItemStatus) => open.filter((i) => i.current_status === k).length;
   const cleaning = open.filter((i) => ["received", "washing", "drying"].includes(i.current_status)).length;
   const ready = count("ready") + count("out_for_delivery");
-  const delivered = items.length - open.length;
+  const delivered = total === null ? null : Math.max(0, total - open.length);
 
   if (loading) {
     return (
@@ -53,7 +53,7 @@ function Content() {
           {open.length === 0 ? "All caught up" : `${open.length} item${open.length === 1 ? "" : "s"} with us`}
         </h2>
         <p className="mt-0.5 text-xs text-white/70">
-          {cleaning} being cleaned · {ready} ready or on the way · {delivered} delivered
+          {cleaning} being cleaned · {ready} ready or on the way{delivered !== null && ` · ${delivered} delivered`}
         </p>
 
         {/* Stage pipeline, which doubles as the filter */}
@@ -132,7 +132,8 @@ function Content() {
         className="flex items-center justify-between rounded-2xl border border-brand-900/[0.06] bg-white p-4 text-sm font-semibold text-brand-900 shadow-card transition hover:bg-brand-50/50 sm:p-5"
       >
         <span>
-          See all my clothes <span className="font-normal text-brand-900/55">· including {delivered} delivered</span>
+          See all my clothes{" "}
+          {delivered !== null && <span className="font-normal text-brand-900/55">· including {delivered} delivered</span>}
         </span>
         <ArrowRight size={16} className="text-brand-700" />
       </Link>

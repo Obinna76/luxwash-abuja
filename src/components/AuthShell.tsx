@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, ShieldCheck, Sparkles, Truck } from "lucide-react";
-import { Logo } from "./Logo";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, Loader2, ShieldCheck, Truck } from "lucide-react";
+import { Logo, LogoIcon } from "./Logo";
 import { business } from "@/lib/site";
 import heroImage from "../../public/hero-laundry.jpg";
 
@@ -23,7 +23,7 @@ export function ConfigNotice() {
 const benefits = [
   { icon: Truck, text: "Free pickup and delivery to your door" },
   { icon: ShieldCheck, text: "Every item tagged and tracked live" },
-  { icon: Sparkles, text: "Washed, ironed and neatly folded" },
+  { icon: LogoIcon, text: "Washed, ironed and neatly folded" },
 ];
 
 function BrandPanel() {

@@ -1,29 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { collection, doc, limit, onSnapshot, orderBy, query, Timestamp, where, type Query } from "firebase/firestore";
+import { collection, doc, getCountFromServer, limit, onSnapshot, orderBy, query, Timestamp, where, type FirestoreError, type Query } from "firebase/firestore";
 import { getDb, isFirebaseConfigured } from "./firebase";
-import type { Item, ItemStatus } from "./items";
+import { OPEN_STATUSES, type Item, type ItemStatus } from "./items";
 import type { Payment } from "./payments";
 import type { Issue, IssueMessage } from "./issues";
 import type { SupportThread } from "./support";
 import type { Profile } from "./roles";
 import type { PlanDoc, Subscription } from "./subscriptions";
 
-function useQuery<T>(build: () => Query | null, deps: unknown[]) {
+/** `withoutIndex` is a slower version of the query, used while its Firestore index doesn't exist yet. */
+function useQuery<T>(build: () => Query | null, deps: unknown[], withoutIndex?: () => Query) {
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(isFirebaseConfigured);
   useEffect(() => {
     const q = isFirebaseConfigured ? build() : null;
     if (!q) return;
-    return onSnapshot(
-      q,
-      (snap) => {
-        setData(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as T));
-        setLoading(false);
-      },
-      () => setLoading(false),
-    );
+    const listen = (target: Query, onError: (err: FirestoreError) => void) =>
+      onSnapshot(
+        target,
+        (snap) => {
+          setData(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as T));
+          setLoading(false);
+        },
+        onError,
+      );
+    let stop = listen(q, (err) => {
+      if (err.code === "failed-precondition" && withoutIndex) stop = listen(withoutIndex(), () => setLoading(false));
+      else setLoading(false);
+    });
+    return () => stop();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
   return { data, loading };
@@ -62,13 +69,57 @@ export function useCustomers() {
   return useQuery<Customer>(() => query(collection(getDb(), "users"), where("role", "==", "customer")), []);
 }
 
-export function useMyItems(uid: string | undefined) {
+const itemsOf = (uid: string) => query(collection(getDb(), "items"), where("customer_id", "==", uid));
+const newestFirst = (items: Item[]) => [...items].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
+
+/** The customer's items that haven't been delivered yet, however old. */
+export function useMyOpenItems(uid: string | undefined) {
   const r = useQuery<Item>(
-    () => (uid ? query(collection(getDb(), "items"), where("customer_id", "==", uid)) : null),
+    () => (uid ? query(itemsOf(uid), where("current_status", "in", OPEN_STATUSES)) : null),
     [uid],
+    () => itemsOf(uid!),
   );
-  const sorted = [...r.data].sort((a, b) => (b.created_at?.toMillis() ?? 0) - (a.created_at?.toMillis() ?? 0));
-  return { ...r, data: sorted };
+  return { ...r, data: newestFirst(r.data).filter((i) => i.current_status !== "delivered") };
+}
+
+/** The customer's newest `max` items, delivered or not. */
+export function useMyRecentItems(uid: string | undefined, max: number) {
+  const r = useQuery<Item>(
+    () => (uid ? query(itemsOf(uid), orderBy("created_at", "desc"), limit(max)) : null),
+    [uid, max],
+    () => itemsOf(uid!),
+  );
+  return { ...r, data: newestFirst(r.data).slice(0, max) };
+}
+
+/** The customer's items logged since `sinceMs` (epoch ms). Keep `sinceMs` stable across renders. */
+export function useMyItemsSince(uid: string | undefined, sinceMs: number) {
+  const r = useQuery<Item>(
+    () => (uid ? query(itemsOf(uid), where("created_at", ">=", Timestamp.fromMillis(sinceMs)), orderBy("created_at", "desc")) : null),
+    [uid, sinceMs],
+    () => itemsOf(uid!),
+  );
+  return { ...r, data: newestFirst(r.data).filter((i) => (i.created_at?.toMillis() ?? 0) >= sinceMs) };
+}
+
+/**
+ * How many items the customer has ever sent, counted by the server without loading them.
+ * Null until known. Counts again when `openCount` changes, since that is when items are added.
+ */
+export function useMyItemTotal(uid: string | undefined, openCount: number) {
+  const [total, setTotal] = useState<number | null>(null);
+  useEffect(() => {
+    if (!uid || !isFirebaseConfigured) return;
+    let current = true;
+    getCountFromServer(itemsOf(uid)).then(
+      (s) => current && setTotal(s.data().count),
+      () => {}, // offline: the pages leave the total out
+    );
+    return () => {
+      current = false;
+    };
+  }, [uid, openCount]);
+  return total;
 }
 
 export type Pickup = {

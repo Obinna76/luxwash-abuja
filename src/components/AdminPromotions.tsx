@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { collection, doc } from "firebase/firestore";
-import { Gift, ImagePlus, Loader2, Megaphone, Pencil, Plus, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { Gift, ImagePlus, Loader2, Megaphone, Pencil, Plus, Trash2 } from "lucide-react";
 import { ACCEPTED_IMAGE_TYPES, checkImage, transformed, uploadImage } from "@/lib/cloudinary";
 import { getDb, getFirebaseAuth } from "@/lib/firebase";
 import {
@@ -17,6 +17,7 @@ import {
   type PromotionState,
   type PromotionStatus,
 } from "@/lib/promotions";
+import { LogoIcon, type IconType } from "./Logo";
 import { Badge, Card, CardHeader, EmptyState, Skeleton, inputClass, labelClass, primaryBtn, secondaryBtn, type BadgeTone } from "./dashboard/ui";
 
 const STATE: Record<PromotionState, [string, BadgeTone]> = {
@@ -40,9 +41,9 @@ const EMPTY: PromotionFields = {
 };
 
 /** Pages whose top card can use a promotion's image. */
-const PLACEMENTS: { key: PromotionPlacement; page: string; card: string; icon: LucideIcon }[] = [
+const PLACEMENTS: { key: PromotionPlacement; page: string; card: string; icon: IconType }[] = [
   { key: "show_on_referrals", page: "Refer & earn page", card: "referral card", icon: Gift },
-  { key: "show_on_plan", page: "My plan page", card: "plan card", icon: Sparkles },
+  { key: "show_on_plan", page: "My plan page", card: "plan card", icon: LogoIcon },
 ];
 
 /** Calls a promotions route as the signed-in admin, and throws the server's message on failure. */

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { ArrowRight, Shirt } from "lucide-react";
-import { useMyItems } from "@/lib/hooks";
+import { useMyItemTotal, useMyOpenItems, useMyRecentItems } from "@/lib/hooks";
 import { ITEM_STATUSES, type Item } from "@/lib/items";
 import { Card, CardHeader, EmptyState, Skeleton } from "./dashboard/ui";
-import { ItemRow } from "./MyClothes";
+import { ItemRow, mergeItems } from "./MyClothes";
 
 const PREVIEW_COUNT = 4;
 
@@ -27,7 +27,11 @@ export function previewItems(items: Item[], count = PREVIEW_COUNT) {
 }
 
 export function ClothesPreview({ uid }: { uid: string }) {
-  const { data: items, loading } = useMyItems(uid);
+  const open = useMyOpenItems(uid);
+  const recent = useMyRecentItems(uid, PREVIEW_COUNT); // fills the list when little is in progress
+  const loading = open.loading || recent.loading;
+  const items = mergeItems(open.data, recent.data);
+  const total = useMyItemTotal(uid, open.data.length);
   const shown = previewItems(items);
 
   return (
@@ -35,7 +39,7 @@ export function ClothesPreview({ uid }: { uid: string }) {
       <CardHeader
         icon={Shirt}
         title="My clothes"
-        subtitle={items.length ? `${items.length} tagged item${items.length === 1 ? "" : "s"} in total` : "Track every tagged item"}
+        subtitle={total ? `${total} tagged item${total === 1 ? "" : "s"} in total` : "Track every tagged item"}
         action={
           items.length > 0 && (
             <Link href="/clothes" className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">

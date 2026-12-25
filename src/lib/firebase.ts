@@ -1,6 +1,14 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import {
+  clearIndexedDbPersistence,
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  terminate,
+  type Firestore,
+} from "firebase/firestore";
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -19,4 +27,33 @@ function app(): FirebaseApp {
 
 // Lazy getters so the site still builds and renders before keys are added.
 export const getFirebaseAuth = (): Auth => getAuth(app());
-export const getDb = (): Firestore => getFirestore(app());
+
+let db: Firestore | undefined;
+
+/**
+ * Firestore, keeping a copy of what was loaded in this browser. Reopening a page soon after then
+ * only reads what changed, which keeps daily reads down.
+ */
+export function getDb(): Firestore {
+  if (typeof window === "undefined") return getFirestore(app());
+  if (!db) {
+    try {
+      db = initializeFirestore(app(), { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+    } catch {
+      db = getFirestore(app()); // already started, e.g. after a hot reload in development
+    }
+  }
+  return db;
+}
+
+/** Deletes the saved copy at sign-out, so the next person on this device can't see it. */
+export async function clearLocalData() {
+  const old = getDb();
+  db = undefined; // the next getDb() starts afresh
+  try {
+    await terminate(old);
+    await clearIndexedDbPersistence(old);
+  } catch {
+    /* another tab still has it open; that tab signs out too, and the last one to close it succeeds */
+  }
+}

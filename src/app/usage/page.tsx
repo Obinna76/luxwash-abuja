@@ -1,12 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, BarChart3, Gauge, RefreshCw, Shirt } from "lucide-react";
 import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
 import { ItemRow } from "@/components/MyClothes";
 import { useAuth } from "@/components/AuthProvider";
 import { Card, CardHeader, EmptyState, Skeleton, primaryBtn } from "@/components/dashboard/ui";
-import { useMyItems } from "@/lib/hooks";
+import { useMyItemsSince } from "@/lib/hooks";
 import { itemsUsed, shortDate, weekWindow, weeklyCounts } from "@/lib/subscriptions";
 import { useMyPlan } from "@/lib/useMyPlan";
 
@@ -47,7 +48,9 @@ function Ring({ used, max }: { used: number; max: number }) {
 function Content() {
   const { user } = useAuth();
   const { current, isActive, loading } = useMyPlan(user?.uid);
-  const { data: items, loading: itemsLoading } = useMyItems(user?.uid);
+  // The chart covers six weekly windows, so nothing older is loaded.
+  const [since] = useState(() => Date.now() - 6 * 7 * 24 * 60 * 60 * 1000);
+  const { data: items, loading: itemsLoading } = useMyItemsSince(user?.uid, since);
 
   if (loading || itemsLoading) {
     return (
@@ -99,8 +102,8 @@ function Content() {
               {over ? `${used - max} over your limit` : `${left} item${left === 1 ? "" : "s"} left`}
             </h2>
             {win && (
-              <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset ring-white/15">
-                <RefreshCw size={13} />
+              <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] leading-4 font-semibold ring-1 ring-inset ring-white/15">
+                <RefreshCw size={10} />
                 Resets {win.daysLeft <= 1 ? "tomorrow" : `in ${win.daysLeft} days`}
               </p>
             )}
@@ -190,7 +193,7 @@ function Content() {
               {byType.map(([type, n]) => (
                 <li key={type} className="inline-flex items-center gap-2 rounded-full bg-brand-50 py-1 pl-3 pr-1 text-sm font-medium text-brand-900">
                   {type}
-                  <span className="grid h-6 min-w-6 place-items-center rounded-full bg-white px-1.5 text-xs font-bold tabular-nums">{n}</span>
+                  <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-[11px] font-bold tabular-nums">{n}</span>
                 </li>
               ))}
             </ul>
