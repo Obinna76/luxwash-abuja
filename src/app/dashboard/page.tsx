@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight, ArrowUpRight, CalendarClock, ChevronRight, Clock, Gauge, Gift, Info, PackageCheck, Shirt, Sparkles, X } from "lucide-react";
-import { DashboardHeader } from "@/components/DashboardHeader";
+import { CustomerHeader } from "@/components/CustomerHeader";
 import { RequireRole } from "@/components/RequireRole";
 import { useAuth } from "@/components/AuthProvider";
 import { ClothesPreview } from "@/components/ClothesPreview";
@@ -18,11 +18,6 @@ import { Skeleton, secondaryBtn } from "@/components/dashboard/ui";
 import { useMyItems, useMyPayments, useMyPickups, useMySubscriptions } from "@/lib/hooks";
 import { useFreeClothes } from "@/lib/useFreeClothes";
 import { fmtDate, isLive, itemsUsed, renewalDue, statusLabel } from "@/lib/subscriptions";
-
-function greeting(d = new Date()) {
-  const h = d.getHours();
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
 
 function Stat({ icon: Icon, label, value, hint, href }: { icon: LucideIcon; label: string; value: string; hint?: string; href: string }) {
   return (
@@ -102,7 +97,6 @@ function Content() {
   const openPickup = pickups.find((p) => p.status === "requested");
   const paymentNoticeSent = payable && payments.some((p) => p.subscription_id === payable.id && p.status === "pending");
   const isActive = current?.status === "active";
-  const firstName = profile?.name.split(" ")[0] ?? "";
 
   // The single most useful thing for the customer to do next.
   let next: React.ComponentProps<typeof NextStep> | null = null;
@@ -128,19 +122,13 @@ function Content() {
 
   return (
     <div className="min-h-screen bg-[#f6f8fc]">
-      <DashboardHeader />
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-8 sm:px-6">
-        {/* Page heading */}
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-sm font-medium text-brand-900/50">
-              {new Date().toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" })}
-            </p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-brand-900 sm:text-3xl">
-              {greeting()}, {firstName}
-            </h1>
-          </div>
-          <p className="text-sm text-brand-900/55">Here&apos;s an overview of your laundry.</p>
+      <CustomerHeader uid={uid} name={profile?.name} />
+      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 pb-16 pt-6 sm:px-6">
+        <div className="flex items-center justify-between gap-4 text-sm">
+          <p className="font-semibold text-brand-900/70">
+            {new Date().toLocaleDateString("en-NG", { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+          <p className="hidden text-brand-900/55 sm:block">Here&apos;s an overview of your laundry.</p>
         </div>
 
         {next && <NextStep {...next} />}
@@ -229,7 +217,6 @@ function Content() {
               <SubscriptionCard
                 sub={current}
                 onUpgrade={over && !waiting ? () => setChoosing(true) : undefined}
-                onChange={!showPicker && !waiting ? () => setChoosing(true) : undefined}
               />
             )}
             {uid && <ClothesPreview uid={uid} />}

@@ -26,7 +26,11 @@ function needsIosSteps() {
  * it runs the install prompt. On iPhone and iPad, which have no install prompt, it explains how to
  * add the site to the Home Screen. Hidden everywhere else, and once the app is already installed.
  */
-export function InstallButton() {
+export function InstallButton({
+  className = "inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-brand-900/70 transition hover:bg-brand-50 hover:text-brand-900",
+}: {
+  className?: string;
+}) {
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
   // False on the server and during hydration, so both render the same thing.
   const isIos = useSyncExternalStore(subscribe, needsIosSteps, () => false);
@@ -60,7 +64,8 @@ export function InstallButton() {
       <button
         type="button"
         onClick={prompt ? install : () => setShowSteps(true)}
-        className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-brand-900/70 transition hover:bg-brand-50 hover:text-brand-900"
+        aria-label="Install app"
+        className={className}
       >
         <Download size={16} /> <span className="hidden sm:inline">Install app</span>
       </button>

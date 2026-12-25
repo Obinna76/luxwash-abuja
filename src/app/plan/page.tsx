@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeftRight, CalendarDays, CheckCircle2, Clock, History, Info, Receipt, Shirt, Sparkles, Truck, X } from "lucide-react";
 import { CustomerPage, HeroPanel } from "@/components/CustomerPage";
 import { PaymentSection } from "@/components/PaymentSection";
@@ -24,7 +25,13 @@ const PERKS = [
 function Content() {
   const { user } = useAuth();
   const { subs, current, waiting, payable, payments, loading } = useMyPlan(user?.uid);
-  const [choosing, setChoosing] = useState(false);
+  // "Change plan" on the dashboard links here with ?change=1, to land on the open plan chooser.
+  const wantsChange = useSearchParams().get("change") === "1";
+  const [choosing, setChoosing] = useState(wantsChange);
+
+  useEffect(() => {
+    if (wantsChange && !loading) document.getElementById("change")?.scrollIntoView();
+  }, [wantsChange, loading]);
 
   if (loading) {
     return (
@@ -106,7 +113,7 @@ function Content() {
 
       {payable && <PaymentSection uid={user!.uid} payable={payable} showHistory={false} />}
 
-      <Card className={choosing && !waiting ? "" : "[&>div]:border-b-0"}>
+      <Card id="change" className={choosing && !waiting ? "" : "[&>div]:border-b-0"}>
         <CardHeader
           icon={ArrowLeftRight}
           title="Change plan"
