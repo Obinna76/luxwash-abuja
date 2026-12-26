@@ -44,6 +44,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0b3aa8",
+  // Lets the page (and the top bars) draw behind the iPhone notch / Dynamic Island.
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

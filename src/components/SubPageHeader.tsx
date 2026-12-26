@@ -12,7 +12,7 @@ import { PromoSlider } from "./PromoSlider";
 export function SubPageHeader({ title, backHref }: { title: string; backHref: string }) {
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-brand-900/[0.06] bg-[#f6f8fc]/75 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-brand-900/[0.06] bg-[#f6f8fc]/75 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
         <div className="relative mx-auto flex h-14 max-w-3xl items-center px-4 sm:px-6">
           <Link
             href={backHref}

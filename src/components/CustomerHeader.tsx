@@ -46,7 +46,7 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
 
   return (
     // Starts at brand-700, the app's theme colour, so it runs into the phone's status bar.
-    <header className="sticky top-0 z-30 bg-linear-to-b from-brand-700 to-brand-800 text-white shadow-[0_8px_24px_-12px_rgb(11_27_63/0.6)]">
+    <header className="sticky top-0 z-30 bg-linear-to-b from-brand-700 to-brand-800 pt-[env(safe-area-inset-top)] text-white shadow-[0_8px_24px_-12px_rgb(11_27_63/0.6)]">
       {/* Soap bubbles, clipped here so they never cut off the alert dots. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <span className="absolute -top-10 right-[22%] h-28 w-28 rounded-full bg-white/[0.06]" />
