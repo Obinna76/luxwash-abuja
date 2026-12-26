@@ -76,14 +76,14 @@ export function AdminOverview({ isAdmin, go }: { isAdmin: boolean; go: (t: Overv
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <StatTile icon={CreditCard} tone={pending.length ? "amber" : "brand"} label="Payments to confirm" value={pending.length} hint={naira(pendingTotal)} />
+        <StatTile icon={CreditCard} tone={pending.length ? "amber" : "brand"} label="Payments to confirm" value={pending.length} hint={naira(pendingTotal)} onClick={() => go("payments")} />
         {isAdmin ? (
-          <StatTile icon={Truck} tone={overdue.length ? "red" : "brand"} label="Open pickups" value={pickups.length} hint={overdue.length ? `${overdue.length} overdue` : `${dueToday.length} today`} />
+          <StatTile icon={Truck} tone={overdue.length ? "red" : "brand"} label="Open pickups" value={pickups.length} hint={overdue.length ? `${overdue.length} overdue` : `${dueToday.length} today`} onClick={() => go("logistics")} />
         ) : (
-          <StatTile icon={RefreshCw} tone={renewals.length ? "amber" : "brand"} label="Renewals due" value={renewals.length} hint="Within 7 days" />
+          <StatTile icon={RefreshCw} tone={renewals.length ? "amber" : "brand"} label="Renewals due" value={renewals.length} hint="Within 7 days" onClick={() => go("subscriptions")} />
         )}
-        <StatTile icon={PackageCheck} tone="green" label="Active plans" value={active.length} hint={`${awaiting.length} awaiting payment`} />
-        <StatTile icon={Users} label="Monthly plan value" value={naira(mrr)} hint="Active subscriptions" />
+        <StatTile icon={PackageCheck} tone="green" label="Active plans" value={active.length} hint={`${awaiting.length} awaiting payment`} onClick={() => go("subscriptions")} />
+        <StatTile icon={Users} label="Monthly plan value" value={naira(mrr)} hint="Active subscriptions" onClick={() => go("subscriptions")} />
       </div>
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-5">

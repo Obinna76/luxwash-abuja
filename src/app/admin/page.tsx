@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
   BarChart3,
-  ClipboardList,
   CreditCard,
   LayoutDashboard,
   Megaphone,
-  Menu,
   MessageSquare,
   Layers,
   PackagePlus,
@@ -123,28 +121,12 @@ function Content() {
 
   return (
     <div className="min-h-screen bg-[#f6f8fc]">
-      <DashboardHeader wide />
+      {/* The one bar: menu button, page title, profile. */}
+      <DashboardHeader wide title={meta.title} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
 
-      {/* Mobile / tablet: hamburger bar that opens the section menu */}
-      <div className="sticky top-16 z-20 border-b border-brand-900/[0.06] bg-white/95 backdrop-blur lg:hidden">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <button
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            className="grid h-10 w-10 place-items-center rounded-lg bg-brand-50 text-brand-700 transition hover:bg-brand-100"
-          >
-            <Menu size={20} />
-          </button>
-          <p className="min-w-0 flex-1 truncate text-sm font-bold text-brand-900">{meta.title}</p>
-          <span className="text-xs font-semibold text-brand-900/45">{isAdmin ? "Admin" : "Accounts"}</span>
-        </div>
-      </div>
-
-      {/* Mobile menu modal (same sections as the desktop sidebar) */}
+      {/* Section menu. It is the only navigation, on every screen size. */}
       {menuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Dashboard sections" id="mobile-menu">
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Dashboard sections" id="mobile-menu">
           <button className="absolute inset-0 bg-brand-900/40 backdrop-blur-[2px]" onClick={() => setMenuOpen(false)} aria-label="Close menu" />
           <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col bg-[#f6f8fc] shadow-lift">
             <div className="flex h-14 items-center justify-between border-b border-brand-900/[0.06] bg-white px-4">
@@ -189,48 +171,6 @@ function Content() {
       )}
 
       <div className="mx-auto flex max-w-7xl gap-8 px-4 sm:px-6">
-        {/* Desktop sidebar */}
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 overflow-y-auto py-8 lg:block">
-          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-brand-900/40">
-            {isAdmin ? "Admin" : "Accounts"} workspace
-          </p>
-          <nav aria-label="Dashboard sections" className="mt-4 space-y-6">
-            {groups.map((g) => (
-              <div key={g.title || "top"}>
-                {g.title && <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-brand-900/35">{g.title}</p>}
-                <ul className="space-y-0.5">
-                  {g.tabs.map((t) => {
-                    const { label, icon: Icon } = META[t];
-                    const active = tab === t;
-                    return (
-                      <li key={t}>
-                        <button
-                          onClick={() => go(t)}
-                          aria-current={active ? "page" : undefined}
-                          className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                            active ? "bg-brand-700 text-white shadow-sm" : "text-brand-900/70 hover:bg-white hover:text-brand-900"
-                          }`}
-                        >
-                          <Icon size={17} className={active ? "" : "text-brand-900/40"} />
-                          {label}
-                          <Count n={counts[t] ?? 0} active={active} />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </nav>
-          <div className="mt-8 rounded-xl border border-brand-900/[0.06] bg-white p-4">
-            <ClipboardList size={18} className="text-brand-700" />
-            <p className="mt-2 text-xs leading-relaxed text-brand-900/60">
-              Signed in as <span className="font-semibold text-brand-900">{profile?.name}</span>. Changes save instantly and
-              update customers live.
-            </p>
-          </div>
-        </aside>
-
         {/* Main content */}
         <main className="min-w-0 flex-1 pb-16 pt-6 lg:pt-8">
           <div className="mb-6 border-b border-brand-900/[0.06] pb-5">

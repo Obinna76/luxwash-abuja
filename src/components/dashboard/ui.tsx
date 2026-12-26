@@ -98,16 +98,26 @@ export function StatTile({
   value,
   hint,
   tone = "brand",
+  onClick,
 }: {
   icon?: IconType;
   label: string;
   value: ReactNode;
   hint?: ReactNode;
   tone?: "brand" | "amber" | "red" | "green";
+  /** When set, the whole tile is a button (e.g. jump to the section it summarises). */
+  onClick?: () => void;
 }) {
   const ic = { brand: "bg-brand-50 text-brand-700", amber: "bg-amber-50 text-amber-600", red: "bg-red-50 text-red-600", green: "bg-leaf-50 text-leaf-600" }[tone];
+  const Tag = onClick ? "button" : "div";
   return (
-    <div className="rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5">
+    <Tag
+      type={onClick ? "button" : undefined}
+      onClick={onClick}
+      className={`rounded-2xl border border-brand-900/[0.06] bg-white p-4 shadow-card sm:p-5 ${
+        onClick ? "w-full text-left transition hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-700" : ""
+      }`}
+    >
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-brand-900/55 sm:text-sm">{label}</p>
         {Icon && (
@@ -118,6 +128,6 @@ export function StatTile({
       </div>
       <p className="mt-2 truncate text-xl font-extrabold tracking-tight text-brand-900 tabular-nums sm:text-2xl">{value}</p>
       {hint && <p className="mt-0.5 truncate text-xs text-brand-900/50">{hint}</p>}
-    </div>
+    </Tag>
   );
 }
