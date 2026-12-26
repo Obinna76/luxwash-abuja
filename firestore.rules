@@ -131,6 +131,20 @@ service cloud.firestore {
       allow delete: if signedIn() && request.auth.uid == uid;
     }
 
+    // In-app notifications (the bell). The server writes them; staff may add the
+    // report and support replies. A customer can read their own and mark them read.
+    match /notifications/{nid} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if isStaff()
+        && request.resource.data.keys().hasOnly(['uid', 'kind', 'title', 'body', 'href', 'read', 'created_at'])
+        && request.resource.data.kind in ['report', 'support']
+        && request.resource.data.read == false;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if false;
+    }
+
     // Problem reports on a customer's item. Only staff raise them; the customer can read
     // them and reply while they are open. Only staff can mark them resolved.
     match /issues/{issueId} {

@@ -11,6 +11,7 @@ import { useAllIssues, useCustomers, useItemsOf } from "@/lib/hooks";
 import { ISSUE_CATEGORIES, MAX_ISSUE_PHOTOS, type Issue, type IssueCategory } from "@/lib/issues";
 import { ACCEPTED_IMAGE_TYPES, uploadImage } from "@/lib/cloudinary";
 import { statusName } from "@/lib/items";
+import { notifyCustomer } from "@/lib/notifications";
 import { fmtDate } from "@/lib/subscriptions";
 
 const input = "w-full rounded-lg border border-brand-900/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10";
@@ -60,6 +61,12 @@ function NewReport({ onDone }: { onDone: () => void }) {
         created_by_name: profile.name,
         created_at: serverTimestamp(),
         updated_at: serverTimestamp(),
+      });
+      void notifyCustomer(customer.id, {
+        kind: "report",
+        title: "New problem report",
+        body: `${category} · ${item.type} (${item.tag_code})`,
+        href: "/reports",
       });
       onDone();
     } catch (err) {

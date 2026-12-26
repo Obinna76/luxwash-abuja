@@ -7,6 +7,7 @@ import { useAuth } from "./AuthProvider";
 import { MessageBubble, MessageComposer } from "./Messaging";
 import { getDb } from "@/lib/firebase";
 import { useIssueMessages } from "@/lib/hooks";
+import { notifyCustomer } from "@/lib/notifications";
 import { transformed, uploadImage } from "@/lib/cloudinary";
 import type { Issue } from "@/lib/issues";
 import { fmtDate } from "@/lib/subscriptions";
@@ -30,6 +31,14 @@ export function IssueThread({ issue, staff }: { issue: Issue; staff: boolean }) 
       by_role: profile.role,
       at: serverTimestamp(),
     });
+    if (staff) {
+      void notifyCustomer(issue.customer_id, {
+        kind: "report",
+        title: "New reply about your clothes",
+        body: `${issue.category} · ${issue.tag_code}`,
+        href: "/reports",
+      });
+    }
   }
 
   async function setStatus(status: "open" | "resolved") {

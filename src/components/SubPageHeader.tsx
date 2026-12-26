@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { NotificationBell } from "./NotificationBell";
 import { PromoSlider } from "./PromoSlider";
 
 /**
@@ -23,6 +24,9 @@ export function SubPageHeader({ title, backHref }: { title: string; backHref: st
           <h1 className="pointer-events-none absolute inset-x-0 text-center text-[17px] font-semibold tracking-tight text-brand-900">
             {title}
           </h1>
+          <div className="absolute right-4 top-1/2 -translate-y-1/2 sm:right-6">
+            <NotificationBell tone="light" />
+          </div>
         </div>
       </header>
       <PromoSlider variant="bar" />

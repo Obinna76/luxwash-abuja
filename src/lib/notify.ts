@@ -1,6 +1,7 @@
 import "server-only";
 import { adminDb } from "./firebase-admin";
 import { esc, layout, sendEmail } from "./email";
+import { notifyUser } from "./notifications-server";
 
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
 const dashboardCta = () => (siteUrl() ? { label: "View my clothes", url: `${siteUrl()}/dashboard` } : undefined);
@@ -36,6 +37,14 @@ const itemMessages: Record<string, { subject: (n: number) => string; heading: st
   },
 };
 
+/** Titles for the bell. Each one says what just happened to the clothes. */
+const bellTitle: Record<string, string> = {
+  received: "Clothes picked up",
+  ready: "Your clothes are ready",
+  out_for_delivery: "Your clothes are on the way",
+  delivered: "Your clothes have been delivered",
+};
+
 /** Emails each affected customer once, summarising the items that just reached `status`. */
 export async function notifyItems(itemIds: string[], status: string) {
   const msg = itemMessages[status];
@@ -53,6 +62,12 @@ export async function notifyItems(itemIds: string[], status: string) {
   }
 
   for (const [customerId, list] of byCustomer) {
+    await notifyUser(customerId, {
+      kind: "items",
+      title: bellTitle[status] ?? msg.heading,
+      body: msg.text(list.length),
+      href: "/clothes",
+    });
     const c = await customerContact(customerId);
     if (!c) continue;
     const rows = list
@@ -75,11 +90,17 @@ export async function notifyPayment(paymentId: string) {
   const p = (await db.doc(`payments/${paymentId}`).get()).data();
   if (!p) return;
   const c = await customerContact(p.customer_id);
-  if (!c) return;
 
   if (p.status === "confirmed") {
     const sub = (await db.doc(`subscriptions/${p.subscription_id}`).get()).data();
     const until = sub?.end_date?.toDate?.().toLocaleDateString("en-NG", { day: "numeric", month: "long", year: "numeric" });
+    await notifyUser(p.customer_id, {
+      kind: "payment",
+      title: "Payment confirmed",
+      body: `Your ${p.plan_name} plan is active${until ? ` until ${until}` : ""}.`,
+      href: "/plan",
+    });
+    if (!c) return;
     await sendEmail(
       c.email,
       "Payment confirmed",
@@ -90,6 +111,13 @@ export async function notifyPayment(paymentId: string) {
       ),
     );
   } else if (p.status === "rejected") {
+    await notifyUser(p.customer_id, {
+      kind: "payment",
+      title: "Payment not confirmed",
+      body: p.reject_reason ? `Reason: ${p.reject_reason}` : "Please check your transfer and try again.",
+      href: "/plan",
+    });
+    if (!c) return;
     await sendEmail(
       c.email,
       "We could not confirm your payment",

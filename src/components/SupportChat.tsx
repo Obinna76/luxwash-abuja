@@ -8,6 +8,7 @@ import { uploadImage } from "@/lib/cloudinary";
 import { getDb } from "@/lib/firebase";
 import { useSupportMessages } from "@/lib/hooks";
 import { markSupportSeen } from "@/lib/headerAlerts";
+import { notifyCustomer } from "@/lib/notifications";
 import { MAX_SUPPORT_MESSAGE } from "@/lib/support";
 
 /**
@@ -40,6 +41,9 @@ export function SupportChat({ customerId, customerName, staff }: { customerId: s
     }
     batch.set(message, { text: body, ...(image && { image }), by_uid: user.uid, by_name: profile.name, by_role: profile.role, at: serverTimestamp() });
     await batch.commit();
+    if (staff) {
+      void notifyCustomer(customerId, { kind: "support", title: "New message from Lux-Wash", body: body.slice(0, 120) || "📷 Photo", href: "/reports" });
+    }
   }
 
   return (

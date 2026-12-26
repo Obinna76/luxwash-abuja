@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Megaphone, MessageCircle, MessageSquare } from "lucide-react";
 import { Avatar } from "./Avatar";
 import { InstallButton } from "./InstallButton";
+import { NotificationBell } from "./NotificationBell";
 import { useHasLivePromotion, useSupportAlert } from "@/lib/headerAlerts";
 import { useCustomerIssues } from "@/lib/hooks";
 import { whatsappLink } from "@/lib/site";
@@ -79,6 +80,7 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
           >
             <MessageCircle size={14} /> Support
           </a>
+          <NotificationBell tone="dark" />
           <Link href="/promotions" aria-label={hasPromotion ? "Promotions, offers on now" : "Promotions"} className={iconLink}>
             <Megaphone size={15} />
             {hasPromotion && <Alert />}
