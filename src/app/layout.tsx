@@ -31,7 +31,8 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Lux-Wash",
-    statusBarStyle: "default",
+    // Transparent status bar: the page draws behind the time, Dynamic Island and icons.
+    statusBarStyle: "black-translucent",
   },
   formatDetection: { telephone: false },
   twitter: {
