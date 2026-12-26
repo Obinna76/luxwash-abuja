@@ -53,11 +53,11 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
             <Avatar uid={uid} name={name} size={40} className="block ring-brand-900/10" />
           </Link>
           <h1 className="min-w-0 leading-tight">
-            <span className="block truncate text-[10px] font-medium text-brand-900/60">
+            <span className="block truncate text-xs font-medium text-brand-900/60">
               {greeting()}
               <span className="sr-only">, </span>
             </span>
-            <span className="block truncate text-sm font-extrabold tracking-tight text-brand-900">{name.split(" ")[0]}</span>
+            <span className="block truncate text-base font-extrabold tracking-tight text-brand-900">{name.split(" ")[0]}</span>
           </h1>
         </div>
 
