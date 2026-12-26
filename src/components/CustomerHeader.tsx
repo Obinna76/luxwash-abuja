@@ -11,7 +11,7 @@ import { useCustomerIssues } from "@/lib/hooks";
 import { whatsappLink } from "@/lib/site";
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
-const iconLink = `relative grid h-8 w-8 place-items-center rounded-full bg-brand-900/[0.06] text-brand-900 transition before:absolute before:-inset-x-[3px] before:-inset-y-2 hover:bg-brand-900/10 ${focusRing}`;
+const iconLink = `relative grid h-10 w-10 place-items-center rounded-full bg-brand-900/[0.06] text-brand-900 transition before:absolute before:-inset-x-[3px] before:-inset-y-2 hover:bg-brand-900/10 ${focusRing}`;
 
 const Alert = ({ children }: { children?: ReactNode }) => (
   <span
@@ -47,7 +47,7 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
   return (
     // Light nav in the page's own colour, so the status-bar area (and iOS's blur over it) blends in.
     <header className="sticky top-0 z-50 bg-[#f6f8fc] pt-[calc(env(safe-area-inset-top)+0.5rem)] text-brand-900 shadow-[0_8px_24px_-16px_rgb(11_27_63/0.25)]">
-      <div className="relative mx-auto flex h-[52px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <Link href="/account" aria-label="My profile" className={`shrink-0 rounded-full transition hover:opacity-90 ${focusRing}`}>
             <Avatar uid={uid} name={name} size={30} className="block ring-brand-900/10" />
@@ -63,23 +63,23 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
 
         <nav aria-label="Shortcuts" className="flex shrink-0 items-center gap-1.5">
           <InstallButton
-            className={`inline-flex h-8 min-w-8 items-center justify-center gap-2 rounded-full bg-brand-900/[0.06] text-xs font-semibold text-brand-900 transition hover:bg-brand-900/10 sm:px-3 ${focusRing}`}
+            className={`inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-brand-900/[0.06] text-sm font-semibold text-brand-900 transition hover:bg-brand-900/10 sm:px-3 ${focusRing}`}
           />
           <a
             href={whatsappLink(`Hello Lux-Wash, this is ${name}. I need help with my account.`)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`hidden h-8 items-center gap-2 rounded-full bg-brand-900/[0.06] px-3 text-xs font-semibold text-brand-900 transition hover:bg-brand-900/10 md:inline-flex ${focusRing}`}
+            className={`hidden h-10 items-center gap-2 rounded-full bg-brand-900/[0.06] px-4 text-sm font-semibold text-brand-900 transition hover:bg-brand-900/10 md:inline-flex ${focusRing}`}
           >
             <MessageCircle size={14} /> Support
           </a>
           <NotificationBell tone="light" />
           <Link href="/promotions" aria-label={hasPromotion ? "Promotions, offers on now" : "Promotions"} className={iconLink}>
-            <Megaphone size={15} />
+            <Megaphone size={18} />
             {hasPromotion && <Alert />}
           </Link>
           <Link href="/reports" aria-label={chatLabel} className={iconLink}>
-            <MessageSquare size={15} />
+            <MessageSquare size={18} />
             {openReports > 0 ? <Alert>{openReports}</Alert> : chat && <Alert />}
           </Link>
         </nav>
