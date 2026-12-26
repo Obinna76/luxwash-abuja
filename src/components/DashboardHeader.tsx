@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { InstallButton } from "./InstallButton";
 import { Avatar } from "./Avatar";
+import VerifiedBadge from "./VerifiedBadge";
 import { useAuth } from "./AuthProvider";
 
 export { initials } from "./Avatar";
@@ -50,11 +51,8 @@ export function DashboardHeader({
           >
             <span className="relative inline-flex shrink-0">
               <Avatar uid={user?.uid} name={profile?.name} size={40} className="ring-brand-100" />
-              <span
-                title="Verified staff"
-                className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-brand-700 ring-2 ring-white"
-              >
-                <Check size={10} strokeWidth={3.5} className="text-white" aria-hidden="true" />
+              <span title="Verified staff" className="absolute -bottom-1 -right-1">
+                <VerifiedBadge size={18} />
               </span>
             </span>
             <span className="hidden leading-tight sm:block">

@@ -9,6 +9,7 @@ import { NotificationBell } from "./NotificationBell";
 import { useHasLivePromotion, useSupportAlert } from "@/lib/headerAlerts";
 import { useCustomerIssues } from "@/lib/hooks";
 import { whatsappLink } from "@/lib/site";
+import VerifiedBadge from "./VerifiedBadge";
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
 const iconLink = `relative grid h-10 w-10 place-items-center rounded-full bg-brand-900/[0.06] text-brand-900 transition before:absolute before:-inset-x-[3px] before:-inset-y-2 hover:bg-brand-900/10 ${focusRing}`;
@@ -50,7 +51,12 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="relative top-1.5 flex min-w-0 items-center gap-2">
           <Link href="/account" aria-label="My profile" className={`shrink-0 rounded-full transition hover:opacity-90 ${focusRing}`}>
-            <Avatar uid={uid} name={name} size={40} className="block ring-brand-900/10" />
+            <span className="relative inline-flex">
+              <Avatar uid={uid} name={name} size={40} className="block ring-brand-900/10" />
+              <span className="absolute -bottom-1 -right-1">
+                <VerifiedBadge size={18} color="#22b94c" />
+              </span>
+            </span>
           </Link>
           <h1 className="min-w-0 leading-tight">
             <span className="block truncate text-xs font-medium text-brand-900/60">
