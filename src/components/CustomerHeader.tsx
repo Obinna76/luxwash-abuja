@@ -48,7 +48,7 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
     // Light nav in the page's own colour, so the status-bar area (and iOS's blur over it) blends in.
     <header className="sticky top-0 z-50 bg-[#f6f8fc] pt-[calc(env(safe-area-inset-top)+0.5rem)] text-brand-900 shadow-[0_8px_24px_-16px_rgb(11_27_63/0.25)]">
       <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="relative top-1.5 flex min-w-0 items-center gap-2">
           <Link href="/account" aria-label="My profile" className={`shrink-0 rounded-full transition hover:opacity-90 ${focusRing}`}>
             <Avatar uid={uid} name={name} size={30} className="block ring-brand-900/10" />
           </Link>
@@ -61,7 +61,7 @@ export function CustomerHeader({ uid, name = "" }: { uid?: string; name?: string
           </h1>
         </div>
 
-        <nav aria-label="Shortcuts" className="flex shrink-0 items-center gap-1.5">
+        <nav aria-label="Shortcuts" className="relative top-1.5 flex shrink-0 items-center gap-1.5">
           <InstallButton
             className={`inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-full bg-brand-900/[0.06] text-sm font-semibold text-brand-900 transition hover:bg-brand-900/10 sm:px-3 ${focusRing}`}
           />
