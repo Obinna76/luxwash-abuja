@@ -33,11 +33,11 @@ export function MobileMenu({ links }: { links: { href: string; label: string }[]
 
       {open && (
         <>
-          <div className="fixed inset-0 top-[calc(4rem+env(safe-area-inset-top))] z-40 bg-brand-900/30 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <div className="fixed inset-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-40 bg-brand-900/30 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <nav
             id="mobile-menu"
             aria-label="Mobile"
-            className="fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-50 border-b border-brand-900/[0.06] bg-white px-4 pb-5 pt-2 shadow-lift"
+            className="fixed inset-x-0 top-[calc(4.5rem+env(safe-area-inset-top))] z-50 border-b border-brand-900/[0.06] bg-white px-4 pb-5 pt-2 shadow-lift"
           >
             <ul className="divide-y divide-brand-900/[0.06]">
               {links.map((l) => (

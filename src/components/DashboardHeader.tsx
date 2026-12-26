@@ -27,8 +27,8 @@ export function DashboardHeader({
   const { user, profile } = useAuth();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-brand-900/[0.06] bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-      <div className={`mx-auto flex h-16 ${wide ? "max-w-7xl" : "max-w-6xl"} items-center gap-3 px-4 sm:px-6`}>
+    <header className="sticky top-0 z-50 bg-[#f6f8fc] pt-[calc(env(safe-area-inset-top)+0.5rem)] text-brand-900 shadow-[0_8px_24px_-16px_rgb(11_27_63/0.25)]">
+      <div className={`relative top-1.5 mx-auto flex h-16 ${wide ? "max-w-7xl" : "max-w-6xl"} items-center gap-3 px-4 sm:px-6`}>
         <button
           onClick={onMenu}
           aria-label="Open menu"
@@ -49,7 +49,7 @@ export function DashboardHeader({
             className="group flex items-center gap-3 rounded-full p-0.5 transition hover:bg-brand-50 sm:rounded-xl sm:py-1 sm:pl-1 sm:pr-2"
           >
             <span className="relative inline-flex shrink-0">
-              <Avatar uid={user?.uid} name={profile?.name} size={38} className="ring-brand-100" />
+              <Avatar uid={user?.uid} name={profile?.name} size={40} className="ring-brand-100" />
               <span
                 title="Verified staff"
                 className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-brand-700 ring-2 ring-white"

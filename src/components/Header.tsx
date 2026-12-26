@@ -11,8 +11,8 @@ export const navLinks = [
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-brand-900/[0.06] bg-white/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 bg-[#f6f8fc] pt-[calc(env(safe-area-inset-top)+0.5rem)] text-brand-900 shadow-[0_8px_24px_-16px_rgb(11_27_63/0.25)]">
+      <div className="relative top-1.5 mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <a href="#top" aria-label="Lux-Wash Abuja home">
           <Logo size={42} />
         </a>
