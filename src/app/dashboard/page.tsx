@@ -9,7 +9,6 @@ import { useAuth } from "@/components/AuthProvider";
 import { ClothesPreview } from "@/components/ClothesPreview";
 import { LogoIcon, type IconType } from "@/components/Logo";
 import { PaymentSection } from "@/components/PaymentSection";
-import { PickupSection } from "@/components/PickupSection";
 import { PlanPicker } from "@/components/PlanPicker";
 import { PromoSlider } from "@/components/PromoSlider";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
@@ -116,8 +115,6 @@ function Content() {
       };
     else if (ready > 0)
       next = { tone: "green", icon: PackageCheck, title: `${ready} item${ready > 1 ? "s" : ""} ready for delivery`, text: "Your clean laundry is on its way back to you.", href: "/clothes", cta: "View items" };
-    else if (isActive && !openPickup)
-      next = { tone: "brand", icon: CalendarClock, title: "Book your next pickup", text: "Choose a date and we'll collect from your door.", href: "#pickups", cta: "Schedule pickup" };
   }
 
   return (
@@ -132,6 +129,8 @@ function Content() {
         </div>
 
         {next && <NextStep {...next} />}
+
+        <PromoSlider variant="card" />
 
         {waiting && (
           <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-white p-4 text-sm shadow-card sm:p-5">
@@ -212,7 +211,6 @@ function Content() {
         {/* Main grid */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
           <div className="min-w-0 space-y-6 lg:col-span-2">
-            <PromoSlider variant="card" />
             {current && (
               <SubscriptionCard
                 sub={current}
@@ -223,9 +221,6 @@ function Content() {
           </div>
 
           <div className="min-w-0 space-y-6">
-            {uid && profile && current && (
-              <PickupSection uid={uid} profile={profile} subscriptionId={isActive ? current.id : null} />
-            )}
             {uid && <PaymentSection uid={uid} payable={payable} />}
             <SupportCard name={profile?.name} />
           </div>
